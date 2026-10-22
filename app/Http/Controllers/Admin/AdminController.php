@@ -8,6 +8,7 @@ use App\Models\Material;
 use App\Models\Menu;
 use App\Models\CashFlow;
 use App\Traits\FilterableByDate;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -81,6 +82,52 @@ class AdminController extends Controller
             return $order;
         });
 
+        // 6. Ranking Menu Terlaris (filter periode independen via `menu_period`)
+        $validPeriods = ['today', 'this_week', 'this_month', 'all_time'];
+        $menuPeriod   = in_array($request->get('menu_period'), $validPeriods)
+                            ? $request->get('menu_period')
+                            : 'today';
+
+        $topMenuQuery = DB::table('order_items')
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->join('menus',  'order_items.menu_id',  '=', 'menus.id')
+            ->whereIn('orders.status', ['completed', 'processing'])
+            ->select(
+                'menus.id as menu_id',
+                'menus.name as menu_name',
+                'menus.category',
+                DB::raw('SUM(order_items.quantity) as total_qty'),
+                DB::raw('SUM(order_items.quantity * order_items.price_at_purchase) as total_sales')
+            )
+            ->groupBy('menus.id', 'menus.name', 'menus.category');
+
+        // Terapkan filter tanggal sesuai periode yang dipilih
+        switch ($menuPeriod) {
+            case 'today':
+                $topMenuQuery->whereDate('orders.created_at', Carbon::today());
+                break;
+            case 'this_week':
+                $topMenuQuery->whereBetween('orders.created_at', [
+                    Carbon::now()->startOfWeek(),
+                    Carbon::now()->endOfWeek(),
+                ]);
+                break;
+            case 'this_month':
+                $topMenuQuery
+                    ->whereMonth('orders.created_at', Carbon::now()->month)
+                    ->whereYear('orders.created_at',  Carbon::now()->year);
+                break;
+            case 'all_time':
+            default:
+                // Tanpa filter tanggal
+                break;
+        }
+
+        $topSellingMenus = $topMenuQuery
+            ->orderByDesc('total_qty')
+            ->take(10)
+            ->get();
+
         return view('admin.dashboard', compact(
             'grossRevenue',
             'totalRevenue',
@@ -94,7 +141,9 @@ class AdminController extends Controller
             'pendingOrdersCount',
             'lowStockMaterials',
             'recentOrders',
-            'dateFilter'
+            'dateFilter',
+            'topSellingMenus',
+            'menuPeriod'
         ));
     }
 }

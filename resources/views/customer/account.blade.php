@@ -102,7 +102,7 @@
                             <div class="border border-neutral-800/80 p-4 rounded-xl flex flex-col md:flex-row justify-between md:items-center gap-4 hover:border-notte-gold/40 transition bg-notte-black">
                                 <div>
                                     <span class="text-[10px] text-notte-gold font-mono uppercase tracking-widest block">{{ strtoupper($order->order_type) }}</span>
-                                    <a href="{{ route('customer.order.track', $order->invoice_number) }}" class="text-sm font-bold text-gray-200 hover:text-notte-gold transition block">
+                                    <a href="{{ route('customer.order.track', ['invoice' => $order->invoice_number, 'from_history' => 1]) }}" class="text-sm font-bold text-gray-200 hover:text-notte-gold transition block">
                                         {{ $order->invoice_number }} →
                                     </a>
                                     <span class="text-[11px] text-gray-500 font-mono block mt-1">{{ $order->created_at->format('d M Y, H:i') }} WIB</span>

@@ -140,11 +140,18 @@ class CustomerController extends Controller
         }
     }
 
-    public function trackOrder($invoice)
+    public function trackOrder(Request $request, $invoice)
     {
-        $order = Order::with('orderItems.menu')->where('invoice_number', $invoice)->firstOrFail();
+        $order = Order::with(['orderItems.menu'])->where('invoice_number', $invoice)->firstOrFail();
         session(['active_invoice' => $order->invoice_number]);
-        return view('customer.track', compact('order'));
+
+        // Deteksi apakah request datang dari halaman riwayat akun.
+        // Jika ya, Green Handoff Screen tidak ditampilkan meski status completed.
+        $fromHistory = $request->has('from_history')
+            || ($request->header('Referer') && str_contains($request->header('Referer'), 'history'))
+            || ($request->header('Referer') && str_contains($request->header('Referer'), 'account'));
+
+        return view('customer.track', compact('order', 'fromHistory'));
     }
 
     public function uploadProof(Request $request, $invoice)

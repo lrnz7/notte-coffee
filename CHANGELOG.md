@@ -135,3 +135,28 @@ Semua riwayat pengembangan, perbaikan *bug*, dan penambahan fitur aplikasi NOTTE
 ### 🔧 Fixed (Perbaikan Bug)
 - **Fix CSRF / 419 Page Expired (`.env`):** Penyelarasan variabel konfigurasi `APP_URL` ke domain lokal Laragon (`http://notte-coffee.test`) untuk memperbaiki kecocokan *cookie session* pada tombol aksi "Proses Dapur" di panel admin.
 - **Stabilisasi Tata Letak Live Tracker (`menu.blade.php`):** Perbaikan posisi *floating widget* bagian bawah layar dengan menghapus kelas CSS yang menyebabkan pergeseran layout (*layout shift* / tumpang tindih pada gambar produk), serta mengubah animasi *bounce* menjadi border tipis elegan saat status pesanan selesai.
+
+
+## 📈 [2.2.0] - 22 October 2026
+*Analytics Ranking Menu Terlaris, Smart Green Handoff Guard & Master Seeder Refactor*
+
+### ➕ Added (Fitur Baru)
+- **Widget Ranking Menu Terlaris (`AdminController.php` & `dashboard.blade.php`):**
+  - Agregasi data penjualan terlaris via single JOIN query (`order_items` → `orders` → `menus`) tanpa masalah N+1 Query untuk menampilkan Top 10 menu paling laku berdasarkan volume dan omzet.
+  - Filter rentang waktu independen via parameter `menu_period` (`today`, `this_week`, `this_month`, `all_time`) yang berjalan tanpa mengganggu filter tanggal finansial utama dashboard (`date_range`).
+  - Tampilan UI Dark Card Sleek Utility (`bg-slate-900 border-slate-800`) lengkap dengan badge warna visual untuk peringkat teratas (Emas #1, Perak #2, Perunggu #3), total kuantitas terjual (`emerald-400`), dan total omzet per menu (`amber-400`).
+- **Smart Green Handoff Guard (`CustomerController.php` & `track.blade.php`):**
+  - *Triple-layer safety detection* (`?from_history=1`, Referer `history`, dan Referer `account`) pada controller untuk mendeteksi konteks pengaksesan invoice.
+  - Pengondisian modal layar hijau fullscreen (`greenHandoffModal`) agar HANYA muncul saat pesanan *live* baru saja diselesaikan di KDS, dan secara otomatis tersembunyi saat pelanggan meninjau riwayat nota lama dari halaman profil/akun.
+  - Penambahan badge status terverifikasi dan rincian item transparan pada tampilan nota saat dibuka dari riwayat akun.
+- **Breakdown Rincian Nota Pelanggan (`track.blade.php` & `account.blade.php`):**
+  - Eager loading relasi `$order->load(['orderItems.menu'])` untuk merender rincian seluruh item yang dipesan, kuantitas, catatan varian (*less sugar, extra shot*), subtotal item, dan total pembayaran.
+  - Pembaruan tautan invoice pada halaman riwayat akun dengan parameter otomatis `?from_history=1`.
+- **Refaktor Master Data Seeder (`MasterDataERPSeeder.php`):**
+  - Pemutakhiran seeder terpadu yang mencakup **28 master bahan baku/materials** dan **22 menu lengkap** across 5 kategori (*Coffee, 1 Liter Bottled, Non-Coffee, Food, Dessert*).
+  - Pengisian komposisi resep BOM (*Bill of Materials*) 100% presisi untuk seluruh 22 menu guna mendukung *auto-deduction engine* dan kalkulasi HPP WAC real-time.
+
+### 🔧 Fixed (Perbaikan Bug)
+- **Fix Green Screen Leak pada History Invoice:** Mengeliminasi bug di mana pop-up layar hijau "Pesanan Selesai" dan getar browser terus bermunculan ketika pelanggan sekadar ingin melihat rincian nota belanja masa lalu dari halaman profil/akun.
+
+---

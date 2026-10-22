@@ -188,7 +188,111 @@
     </div>
 </div>
 
-<!-- Chart.js Integration -->
+{{-- ═══════════════════════════════════════════════════════════════════
+     WIDGET: RANKING MENU TERLARIS
+     Filter periode independen via query-param `menu_period`
+═══════════════════════════════════════════════════════════════════ --}}
+<div class="mt-6 bg-white border border-gray-100 rounded-xl shadow-sm">
+
+    {{-- Header Card --}}
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between px-6 py-4 border-b border-gray-100 gap-3">
+        <div>
+            <h3 class="text-sm font-bold text-gray-800 flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-amber-50 text-amber-500 text-xs">🏆</span>
+                Ranking Menu Terlaris
+            </h3>
+            <p class="text-[11px] text-gray-400 mt-0.5">Top 10 produk berdasarkan volume penjualan pada periode yang dipilih.</p>
+        </div>
+
+        {{-- Filter Periode - Terpisah dari Filter Utama Dashboard --}}
+        <form method="GET" action="{{ url()->current() }}" id="menuPeriodForm">
+            {{-- Pertahankan semua query-param lain (date_range, dll.) --}}
+            @foreach(request()->except('menu_period') as $key => $val)
+                <input type="hidden" name="{{ $key }}" value="{{ $val }}">
+            @endforeach
+
+            <select
+                name="menu_period"
+                id="menuPeriodSelect"
+                onchange="document.getElementById('menuPeriodForm').submit()"
+                class="bg-white border border-gray-200 text-gray-600 text-xs font-semibold rounded-md px-3 py-2 pr-8 focus:outline-none focus:ring-1 focus:ring-amber-400 focus:border-amber-400 cursor-pointer transition"
+            >
+                <option value="today"      {{ $menuPeriod === 'today'      ? 'selected' : '' }}>Hari Ini</option>
+                <option value="this_week"  {{ $menuPeriod === 'this_week'  ? 'selected' : '' }}>Minggu Ini</option>
+                <option value="this_month" {{ $menuPeriod === 'this_month' ? 'selected' : '' }}>Bulan Ini</option>
+                <option value="all_time"   {{ $menuPeriod === 'all_time'   ? 'selected' : '' }}>Semua Waktu</option>
+            </select>
+        </form>
+    </div>
+
+    {{-- Tabel Data --}}
+    <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+            <thead>
+                <tr class="text-[11px] font-bold text-gray-400 uppercase tracking-wider border-b border-gray-100">
+                    <th class="px-6 py-3 text-left w-10">#</th>
+                    <th class="px-4 py-3 text-left">Nama Menu</th>
+                    <th class="px-4 py-3 text-left">Kategori</th>
+                    <th class="px-4 py-3 text-right">Total Terjual</th>
+                    <th class="px-6 py-3 text-right">Total Omzet</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+                @forelse($topSellingMenus as $index => $item)
+                <tr class="hover:bg-gray-50 transition-colors duration-150">
+                    {{-- Rank --}}
+                    <td class="px-6 py-3.5">
+                        @if($index === 0)
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-600 font-extrabold text-xs">1</span>
+                        @elseif($index === 1)
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-gray-100 text-gray-500 font-extrabold text-xs">2</span>
+                        @elseif($index === 2)
+                            <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-500 font-extrabold text-xs">3</span>
+                        @else
+                            <span class="text-gray-400 font-semibold text-xs pl-2">{{ $index + 1 }}</span>
+                        @endif
+                    </td>
+
+                    {{-- Nama Menu --}}
+                    <td class="px-4 py-3.5">
+                        <span class="font-semibold text-gray-800">{{ $item->menu_name }}</span>
+                    </td>
+
+                    {{-- Kategori --}}
+                    <td class="px-4 py-3.5">
+                        <span class="px-2 py-0.5 text-[10px] font-bold rounded uppercase bg-gray-100 text-gray-500 tracking-wide">
+                            {{ $item->category ?? '-' }}
+                        </span>
+                    </td>
+
+                    {{-- Total Terjual --}}
+                    <td class="px-4 py-3.5 text-right">
+                        <span class="font-bold text-emerald-600">{{ number_format($item->total_qty) }}</span>
+                        <span class="text-[10px] text-gray-400 ml-1">cup/porsi</span>
+                    </td>
+
+                    {{-- Total Omzet --}}
+                    <td class="px-6 py-3.5 text-right">
+                        <span class="font-bold text-amber-600">Rp{{ number_format($item->total_sales, 0, ',', '.') }}</span>
+                    </td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="5" class="px-6 py-10 text-center">
+                        <div class="flex flex-col items-center gap-2">
+                            <span class="text-3xl opacity-30">📊</span>
+                            <p class="text-gray-400 text-sm font-medium">Belum ada transaksi pada periode ini.</p>
+                            <p class="text-gray-300 text-xs">Coba pilih rentang waktu yang berbeda.</p>
+                        </div>
+                    </td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     document.addEventListener("DOMContentLoaded", function () {

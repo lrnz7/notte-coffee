@@ -21,8 +21,9 @@
     <!-- INDIKATOR STATUS BUAT AJAX POLLING -->
     <div id="order-status-data" data-status="{{ $order->status }}" class="hidden"></div>
 
-    @if($order->status == 'completed')
-    <!-- BRUTALIST GREEN SCREEN (Fase 3 - Selesai) -->
+
+    @if($order->status == 'completed' && !$fromHistory)
+    <!-- BRUTALIST GREEN SCREEN (Fase 3 - Selesai) — HANYA tampil saat live handoff, bukan dari riwayat -->
     <div class="fixed inset-0 z-[100] bg-green-500 flex flex-col items-center justify-center p-4">
         <h1 class="text-black font-black text-6xl md:text-8xl lg:text-[10rem] uppercase tracking-tighter text-center leading-none">
             AMBIL<br>SEKARANG
@@ -32,10 +33,11 @@
             <p class="text-black font-black text-2xl md:text-4xl bg-white px-4 py-2 mt-2 border-4 border-black">{{ explode('-', $order->invoice_number)[2] ?? $order->invoice_number }}</p>
         </div>
         <a href="{{ route('customer.menu') }}" class="border-4 border-black text-black font-black uppercase tracking-widest text-lg px-8 py-4 hover:bg-black hover:text-green-500 transition active:scale-95">
-            Selesai & Tutup
+            Selesai &amp; Tutup
         </a>
     </div>
     @endif
+
 
     <div class="max-w-5xl mx-auto w-full my-auto bg-[#121212] border border-neutral-800/80 rounded-lg shadow-sm relative overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12">
@@ -153,6 +155,16 @@
                         <p class="text-xs text-gray-400 font-semibold leading-relaxed">Kasir sedang memverifikasi pembayaran kamu.<br>Layar ini akan otomatis update.</p>
                     @elseif($order->status == 'processing')
                         <p class="text-xs text-amber-500 font-bold leading-relaxed">Dapur sedang meracik pesanan kamu.<br><span class="text-gray-400 font-normal">Tunggu sampai layar berubah jadi hijau.</span></p>
+                    @elseif($order->status == 'completed')
+                        {{-- Tampil saat dibuka dari riwayat ($fromHistory true) --}}
+                        <div class="flex flex-col items-center gap-3">
+                            <span class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-950/60 border border-emerald-800">
+                                <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            </span>
+                            <p class="text-xs text-emerald-400 font-bold uppercase tracking-widest">Pesanan Selesai</p>
+                            <p class="text-[11px] text-gray-500 leading-relaxed">Pesanan ini telah selesai diproses<br>dan sudah diambil.</p>
+                            <span class="text-[10px] font-mono text-gray-600 uppercase">via {{ strtoupper($order->payment_method ?? 'qris') }}</span>
+                        </div>
                     @endif
                 </div>
                 @endif
