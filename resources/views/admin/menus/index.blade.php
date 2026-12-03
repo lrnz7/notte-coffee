@@ -40,7 +40,7 @@
                             <span class="text-gray-500">({{ $recipe->quantity }} {{ $recipe->ingredient->unit ?? 'unit' }})</span>
                         </span>
                         <span class="font-bold text-gray-800 shrink-0">
-                            Rp{{ number_format($recipe->quantity * ($recipe->ingredient->unit_price ?? 0), 0, ',', '.') }}
+                            Rp{{ number_format($recipe->quantity * ($recipe->ingredient->cost_per_unit ?? 0), 0, ',', '.') }}
                         </span>
                     </li>
                     @empty

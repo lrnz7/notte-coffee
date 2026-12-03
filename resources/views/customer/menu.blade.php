@@ -216,6 +216,20 @@
                 <!-- ONSUBMIT DITAMBAH DI SINI -->
                 <form id="checkout-form" action="{{ route('customer.checkout') }}" method="POST" onsubmit="return disableSubmitButton()">
                     @csrf
+                    <input type="hidden" name="checkout_key" value="{{ Illuminate\Support\Str::isUuid(old('checkout_key')) ? old('checkout_key') : (string) Illuminate\Support\Str::uuid() }}">
+                    <input type="hidden" name="latitude" id="latitude">
+                    <input type="hidden" name="longitude" id="longitude">
+                    @foreach($errors->keys() as $field)
+                        @error($field) <p role="alert" class="text-sm text-amber-400">{{ $message }}</p> @enderror
+                    @endforeach
+                    <template id="cart-row">
+                        <div class="flex justify-between border-b border-neutral-800 py-3">
+                            <div><strong data-name></strong><p data-note class="text-xs"></p><span data-price class="font-mono tabular-nums"></span></div>
+                            <div><button type="button" data-minus aria-label="Kurangi jumlah">−</button>
+                                <span data-quantity class="font-mono tabular-nums"></span>
+                                <button type="button" data-plus aria-label="Tambah jumlah">+</button></div>
+                        </div>
+                    </template>
                     <div id="cart-items-container" class="space-y-4 mb-6">
                         <p class="text-xs text-gray-500 text-center py-8 font-mono">Keranjang belanjaan masih kosong.</p>
                     </div>
@@ -223,11 +237,11 @@
                     <div class="space-y-4 border-t border-neutral-800 pt-6">
                         <h3 class="text-xs font-bold uppercase tracking-widest text-notte-gold">Informasi Pemesan</h3>
                         <div>
-                            <input type="text" name="customer_name" value="{{ Auth::check() ? Auth::user()->name : '' }}" required placeholder="Nama Lengkap" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
-                            <input type="text" name="customer_phone" value="{{ Auth::check() ? Auth::user()->phone : '' }}" required placeholder="Nomor WhatsApp" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
+                            <input type="text" name="customer_name" value="{{ old('customer_name', auth()->user()?->name) }}" required placeholder="Nama Lengkap" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
+                            <input type="text" name="customer_phone" value="{{ old('customer_phone', auth()->user()?->phone) }}" required placeholder="Nomor WhatsApp" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
                             <select name="order_type" id="order_type" onchange="toggleAddress()" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none">
                                 <option value="delivery">Delivery (Anter ke Alamat)</option>
-                                <option value="pickup">Pickup (Ambil di Outlet)</option>
+                                <option value="pickup" @selected(old('order_type') === 'pickup')>Pickup (Ambil di Outlet)</option>
                             </select>
                         </div>
 
@@ -247,7 +261,7 @@
                             
                             <!-- Textarea Alamat (Bisa diketik, bisa auto-fill) -->
                             <div class="relative">
-                                <textarea name="shipping_address" id="shipping_address" rows="2" placeholder="Geser pin di peta, klik Deteksi GPS, atau ketik alamat lu..." oninput="handleAddressInput()" class="w-full bg-notte-black border border-neutral-700 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">{{ Auth::check() ? Auth::user()->address : '' }}</textarea>
+                                <textarea name="shipping_address" id="shipping_address" rows="2" placeholder="Geser pin di peta, klik Deteksi GPS, atau ketik alamat lu..." oninput="handleAddressInput()" class="w-full bg-notte-black border border-neutral-700 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">{{ old('shipping_address', auth()->user()?->address) }}</textarea>
                                 
                                 <!-- DROPDOWN SUGGESTION ALAMAT -->
                                 <div id="address-suggestions" class="hidden absolute left-0 right-0 top-[100%] mt-1 bg-[#1a1a1a] border border-neutral-700 rounded-md shadow-sm z-50 max-h-48 overflow-y-auto divide-y divide-neutral-800"></div>
@@ -264,9 +278,13 @@
             </div>
 
             <div class="border-t border-neutral-800 pt-6 mt-6 space-y-3">
+                <div class="flex justify-between"><span>Subtotal</span><span id="cart-subtotal" class="font-mono tabular-nums">Rp0</span></div>
+                @if(auth()->user()?->role === 'customer' && !auth()->user()->has_claimed_welcome_discount)
+                    <div class="flex justify-between"><span>Estimasi diskon 50%</span><span id="cart-discount" class="font-mono tabular-nums">Rp0</span></div>
+                @endif
                 <div class="flex justify-between items-center">
-                    <span class="text-xs text-gray-400 uppercase tracking-wider">Total Pembayaran</span>
-                    <span id="cart-total" class="font-serif-title text-2xl text-notte-gold">Rp0</span>
+                    <span class="text-xs text-gray-400 uppercase tracking-wider">Total Bayar</span>
+                    <span id="cart-total" class="font-mono tabular-nums text-2xl text-notte-gold">Rp0</span>
                 </div>
 
                 <div id="checkout-action-container">
@@ -315,7 +333,7 @@
 
     <script>
         const isAuthenticated = {{ Auth::check() ? 'true' : 'false' }};
-        const loginUrl = "{{ route('login', ['message' => 'login_required', 'redirect' => 'menu']) }}";
+        const loginUrl = @js(route('login', ['redirect' => 'menu']));
 
         let cart = {};
         let activeItem = null;
@@ -323,8 +341,8 @@
         let selectedSugar = 'Normal Sugar';
 
         // KOORDINAT FIX NOTTE JATIMURNI
-        const NOTTE_LAT = -6.31971;
-        const NOTTE_LNG = 106.92484;
+        const NOTTE_LAT = {{ config('notte.outlet_latitude') }};
+        const NOTTE_LNG = {{ config('notte.outlet_longitude') }};
         let map, userMarker, outletMarker;
         let debounceTimer;
 
@@ -384,7 +402,7 @@
                 setTimeout(() => {
                     initMap();
                     const currentAddress = document.getElementById('shipping_address').value.trim();
-                    if(currentAddress) searchLocationNominatim(currentAddress, false);
+                    if(currentAddress && !document.getElementById('latitude').value && document.getElementById('order_type').value === 'delivery') searchLocationNominatim(currentAddress, false);
                 }, 300);
             }
         }
@@ -396,7 +414,7 @@
                 addrField.style.display = 'block';
                 if(map) map.invalidateSize();
                 const currentAddress = document.getElementById('shipping_address').value.trim();
-                if(currentAddress) searchLocationNominatim(currentAddress, false);
+                if(currentAddress && !document.getElementById('latitude').value && document.getElementById('order_type').value === 'delivery') searchLocationNominatim(currentAddress, false);
             } else {
                 addrField.style.display = 'none';
                 enableCheckout("Pickup Outlet (Bebas Radius)", true);
@@ -445,10 +463,12 @@
             const group = L.featureGroup([outletMarker, userMarker]);
             map.fitBounds(group.getBounds().pad(0.3));
 
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lng;
             const distance = getHaversineDistance(NOTTE_LAT, NOTTE_LNG, lat, lng);
             const distanceFormatted = distance.toFixed(1);
 
-            if (distance <= 3.0) {
+            if (Number(distance.toFixed(9)) <= 3.0) {
                 enableCheckout(`Jarak ${distanceFormatted} KM (Bebas Ongkir)`, true);
             } else {
                 disableCheckout(`Jarak ${distanceFormatted} KM. Maks delivery 3 KM.`);
@@ -458,7 +478,8 @@
                 fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
                     .then(res => res.json())
                     .then(data => {
-                        if (data && data.display_name) {
+                        if (data?.display_name && Number(document.getElementById('latitude').value) === lat
+                            && Number(document.getElementById('longitude').value) === lng) {
                             document.getElementById('shipping_address').value = data.display_name;
                         }
                     });
@@ -467,6 +488,8 @@
 
         // FUNGSI KETIK ALAMAT (AUTOCOMPLETE)
         function handleAddressInput() {
+            document.getElementById('latitude').value = '';
+            document.getElementById('longitude').value = '';
             clearTimeout(debounceTimer);
             const query = document.getElementById('shipping_address').value.trim();
             const suggestionsBox = document.getElementById('address-suggestions');
@@ -505,7 +528,7 @@
             fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}&countrycodes=id&limit=1`)
                 .then(res => res.json())
                 .then(data => {
-                    if (data && data.length > 0) {
+                    if (data?.length && document.getElementById('shipping_address').value.trim() === address && document.getElementById('order_type').value === 'delivery') {
                         updateUserMarker(parseFloat(data[0].lat), parseFloat(data[0].lon), doReverse);
                     }
                 });
@@ -628,39 +651,50 @@
 
         function renderCart() {
             const container = document.getElementById('cart-items-container');
-            let html = '', total = 0, totalCount = 0;
-
-            if (Object.keys(cart).length === 0) {
-                container.innerHTML = '<p class="text-xs text-gray-500 text-center py-8 font-mono">Keranjang belanjaan masih kosong.</p>';
-                document.getElementById('cart-total').innerText = 'Rp0';
-                document.getElementById('cart-count').innerText = '0';
-                return;
-            }
-
-            for (let key in cart) {
-                let item = cart[key];
-                total += item.price * item.quantity; totalCount += item.quantity;
-                html += `
-                    <div class="flex justify-between items-center border-b border-neutral-800 pb-3">
-                        <div class="flex-1 pr-2">
-                            <p class="font-serif-title text-sm text-gray-200">${item.name}</p>
-                            <p class="text-[11px] text-notte-gold">${item.note}</p>
-                            <p class="text-[11px] text-gray-400 font-mono">Rp${item.price.toLocaleString('id-ID')} x ${item.quantity}</p>
-                            <input type="hidden" name="cart[${key}][menu_id]" value="${item.menu_id}">
-                            <input type="hidden" name="cart[${key}][quantity]" value="${item.quantity}">
-                            <input type="hidden" name="cart[${key}][note]" value="${item.note}">
-                        </div>
-                        <div class="flex items-center space-x-2 border border-neutral-800 rounded-lg px-2 py-1 bg-notte-black">
-                            <button type="button" onclick="changeQty('${key}', -1)" class="text-xs text-gray-400 hover:text-white">-</button>
-                            <span class="text-xs text-gray-200 font-bold px-1">${item.quantity}</span>
-                            <button type="button" onclick="changeQty('${key}', 1)" class="text-xs text-gray-400 hover:text-white">+</button>
-                        </div>
-                    </div>`;
-            }
-            container.innerHTML = html;
-            document.getElementById('cart-total').innerText = 'Rp' + total.toLocaleString('id-ID');
-            document.getElementById('cart-count').innerText = totalCount;
+            const format = value => 'Rp' + value.toLocaleString('id-ID');
+            let subtotal = 0, count = 0;
+            container.replaceChildren();
+            Object.entries(cart).forEach(([key, item], index) => {
+                const row = document.getElementById('cart-row').content.cloneNode(true);
+                row.querySelector('[data-name]').textContent = item.name;
+                row.querySelector('[data-note]').textContent = item.note;
+                row.querySelector('[data-price]').textContent = format(Number(item.price));
+                row.querySelector('[data-quantity]').textContent = item.quantity;
+                row.querySelector('[data-minus]').onclick = () => changeQty(key, -1);
+                row.querySelector('[data-plus]').onclick = () => changeQty(key, 1);
+                for (const field of ['menu_id', 'quantity', 'note']) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'cart[' + index + '][' + field + ']';
+                    input.value = item[field];
+                    row.append(input);
+                }
+                container.append(row);
+                subtotal += item.price * item.quantity;
+                count += item.quantity;
+            });
+            if (!count) container.textContent = 'Keranjang belanjaan masih kosong.';
+            const discountLabel = document.getElementById('cart-discount');
+            const discount = discountLabel ? subtotal / 2 : 0;
+            if (discountLabel) discountLabel.textContent = format(discount);
+            document.getElementById('cart-subtotal').textContent = format(subtotal);
+            document.getElementById('cart-total').textContent = format(subtotal - discount);
+            document.getElementById('cart-count').textContent = count;
         }
+
+        @if($errors->any())
+            const catalog = {{ Illuminate\Support\Js::from($menus->keyBy('id')->map->only(['id', 'name', 'selling_price'])) }};
+            for (const [index, line] of Object.entries(@js(old('cart', [])) ?? {})) {
+                const menu = catalog[line?.menu_id];
+                if (menu?.id) cart['restored_' + index] = {
+                    menu_id: menu.id, name: menu.name, price: Number(menu.selling_price),
+                    quantity: Math.max(1, parseInt(line.quantity) || 1), note: String(line.note ?? '-')
+                };
+            }
+            renderCart();
+            toggleCart();
+            toggleAddress();
+        @endif
 
         // Live Polling Status Pesanan Aktif
         const owner = String(@js(auth('web')->id()) ?? '');
