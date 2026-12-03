@@ -55,6 +55,9 @@
         <!-- FORM LOGIN -->
         <form id="form-login" action="{{ route('customer.login.post') }}" method="POST" class="space-y-4">
             @csrf
+            @if(request('redirect') === 'menu' || old('redirect_to') === 'menu')
+                <input type="hidden" name="redirect_to" value="menu">
+            @endif
             <div>
                 <label class="block text-xs text-gray-400 mb-1">Email</label>
                 <input type="email" name="email" value="{{ old('email') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">

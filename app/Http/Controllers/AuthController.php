@@ -76,10 +76,10 @@ class AuthController extends Controller
             
             // Jika admin nyasar login di halaman customer frontend, tendang keluar
             Auth::guard('web')->logout();
-            return back()->withErrors(['login_email' => 'Akun staff tidak bisa digunakan di sini. Silakan login di portal ERP.'])->onlyInput('email');
+            return back()->withErrors(['login_email' => 'Akun staff tidak bisa digunakan di sini. Silakan login di portal ERP.'])->onlyInput('email', 'redirect_to');
         }
 
-        return back()->withErrors(['login_email' => 'Email atau password salah!'])->onlyInput('email');
+        return back()->withErrors(['login_email' => 'Email atau password salah!'])->onlyInput('email', 'redirect_to');
     }
 
     public function customerRegister(Request $request)

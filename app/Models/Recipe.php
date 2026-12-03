@@ -33,9 +33,8 @@ class Recipe extends Model
         return $this->belongsTo(Material::class, 'ingredient_id');
     }
 
-    // ALIAS WAJIB BIAR VIEW BLADE LU GAK BLANK "Bahan Tidak Ditemukan"
     public function ingredient()
     {
-        return $this->belongsTo(Material::class, 'ingredient_id');
+        return $this->belongsTo(Ingredient::class);
     }
 }

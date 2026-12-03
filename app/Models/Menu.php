@@ -31,18 +31,13 @@ class Menu extends Model
                     ->withPivot('quantity');
     }
 
-    // OTOMATIS HITUNG HPP BERDASARKAN BAHAN BAKU (MATERIAL)
     public function getCalculatedHppAttribute()
     {
-        $totalHpp = 0;
-        foreach ($this->recipes as $recipe) {
-            if ($recipe->material) {
-                // Pakai unit_price dari tabel materials
-                $qty = $recipe->quantity ?? 0;
-                $totalHpp += ($qty * $recipe->material->unit_price);
-            }
+        // Menu tanpa resep tetap memakai estimasi lama; resep dengan biaya nol tetap bernilai nol.
+        if ($this->recipes->isEmpty()) {
+            return $this->selling_price * 0.4;
         }
-        
-        return $totalHpp > 0 ? $totalHpp : ($this->selling_price * 0.4);
+
+        return $this->recipes->sum(fn (Recipe $recipe) => $recipe->quantity * $recipe->ingredient->cost_per_unit);
     }
 }
