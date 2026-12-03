@@ -6,6 +6,7 @@ use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -40,7 +41,8 @@ class CustomerController extends Controller
             $maxQueue = config('notte.max_kitchen_queue', 5);
             $activeOrders = Order::where('status', 'processing')->count();
             if ($activeOrders >= $maxQueue) {
-                throw new \Exception("Mohon maaf Kak, antrean dapur saat ini sedang padat ({$activeOrders}/{$maxQueue} pesanan). Mohon tunggu beberapa saat sebelum membuat pesanan baru.");
+                DB::rollBack();
+                return back()->with('error', "Mohon maaf Kak, antrean dapur saat ini sedang padat ({$activeOrders}/{$maxQueue} pesanan). Mohon tunggu beberapa saat sebelum membuat pesanan baru.");
             }
 
             $totalAmount = 0;
@@ -134,48 +136,83 @@ class CustomerController extends Controller
             return redirect()->route('customer.order.track', $order->invoice_number)
                 ->with('success', 'Pesanan berhasil dibuat! Silakan bayar via QRIS.');
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
-            return back()->with('error', $e->getMessage());
+            report($e);
+            return back()->with('error', 'Pesanan gagal disimpan. Silakan coba lagi.');
         }
     }
 
-    public function trackOrder($invoice)
+    private function ownedOrder(Request $request, string $invoice): Order
     {
-        $order = Order::with('orderItems.menu')->where('invoice_number', $invoice)->firstOrFail();
-        session(['active_invoice' => $order->invoice_number]);
-        return view('customer.track', compact('order'));
+        return $request->user('web')->orders()->where('invoice_number', $invoice)->firstOrFail();
     }
 
-    public function uploadProof(Request $request, $invoice)
+    private function clearFinishedTracker(Request $request, Order $order): void
     {
-        $request->validate([
-            'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:5120',
-        ]);
+        if ($request->session()->get('active_invoice') === $order->invoice_number
+            && in_array($order->status, ['completed', 'cancelled'], true)) {
+            $request->session()->forget('active_invoice');
+        }
+    }
 
+    public function trackOrder(Request $request, string $invoice)
+    {
+        $order = $this->ownedOrder($request, $invoice)->load('orderItems.menu');
+        $this->clearFinishedTracker($request, $order);
+
+        return response()->view('customer.track', compact('order'))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function orderStatus(Request $request, string $invoice)
+    {
+        $order = $this->ownedOrder($request, $invoice);
+        $this->clearFinishedTracker($request, $order);
+
+        return response()->json(['status' => $order->status])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function paymentProof(Request $request, string $invoice)
+    {
+        return $this->ownedOrder($request, $invoice)->paymentProofResponse();
+    }
+
+    public function uploadProof(Request $request, string $invoice)
+    {
+        $order = $this->ownedOrder($request, $invoice);
+        $request->validate(['payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:5120']);
+        $conflict = 'Status pesanan sudah berubah. Periksa kembali invoice.';
+        if ($order->status !== 'pending_payment') {
+            return back()->with('error', $conflict);
+        }
+
+        $path = null;
         try {
-            $order = Order::where('invoice_number', $invoice)->firstOrFail();
-
-            if ($request->hasFile('payment_proof')) {
-                $file = $request->file('payment_proof');
-                
-                // Simpan secara aman di disk 'local' (storage/app/payment_proofs)
-                $path = $file->store('payment_proofs', 'local');
-                $filename = basename($path);
-
-                $order->update([
-                    'payment_proof' => $filename,
-                    'status' => 'waiting_verification',
-                ]);
-
-                return back()->with('success', 'Bukti pembayaran berhasil terkirim!');
+            $path = $request->file('payment_proof')->store('payment_proofs', 'local');
+            if (!$path) {
+                throw new \RuntimeException('Gagal menyimpan file bukti pembayaran.');
             }
 
-            return back()->with('error', 'File bukti pembayaran tidak ditemukan.');
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'Error: ' . $e->getMessage());
+            // Hanya satu upload dapat memenangkan transisi, termasuk saat request bersamaan.
+            $updated = $request->user('web')->orders()->whereKey($order->id)
+                ->where('status', 'pending_payment')->update([
+                    'payment_proof' => basename($path),
+                    'status' => 'waiting_verification',
+                ]);
+        } catch (\Throwable $e) {
+            report($e);
+            if ($path) {
+                Storage::disk('local')->delete($path);
+            }
+            return back()->with('error', 'Bukti pembayaran gagal disimpan. Silakan coba lagi.');
         }
+
+        if (!$updated) {
+            Storage::disk('local')->delete($path);
+            return back()->with('error', $conflict);
+        }
+
+        return back()->with('success', 'Bukti pembayaran berhasil terkirim!');
     }
 
     public function account()

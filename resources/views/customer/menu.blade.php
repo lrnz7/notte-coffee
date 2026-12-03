@@ -663,10 +663,17 @@
         }
 
         // Live Polling Status Pesanan Aktif
-        let activeInvoice = "{{ session('active_invoice') }}" || localStorage.getItem('active_invoice');
-        if ("{{ session('active_invoice') }}") {
-            localStorage.setItem('active_invoice', "{{ session('active_invoice') }}");
+        const owner = String(@js(auth('web')->id()) ?? '');
+        const activeInvoice = owner ? @js(session('active_invoice')) : null;
+        const ownerKey = 'notte_tracker_owner';
+        if (!owner || localStorage.getItem(ownerKey) !== owner || !activeInvoice) {
+            for (const key of Object.keys(localStorage)) {
+                if (key === 'active_invoice' || /^(status_|closed_tracker_)INV-/.test(key)) {
+                    localStorage.removeItem(key);
+                }
+            }
         }
+        localStorage.setItem(ownerKey, owner);
 
         let pollingInterval = null;
         let lastKnownStatus = activeInvoice ? localStorage.getItem('status_' + activeInvoice) : null;
@@ -689,7 +696,7 @@
         }
 
         function closeTracker() {
-            if (activeInvoice) {
+            if (activeInvoice && !['completed', 'cancelled'].includes(lastKnownStatus)) {
                 localStorage.setItem('closed_tracker_' + activeInvoice, 'true');
             }
             const bar = document.getElementById('live-tracker-bar');
@@ -701,20 +708,20 @@
             if (!activeInvoice) return;
             if (localStorage.getItem('closed_tracker_' + activeInvoice) === 'true') return;
 
-            fetch('/order/' + activeInvoice, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            fetch('/order/' + encodeURIComponent(activeInvoice) + '/status', {
+                headers: { Accept: 'application/json' }
             })
             .then(res => {
-                if (!res.ok) throw new Error('Order not found');
-                return res.text();
+                if ([401, 403, 404].includes(res.status)) {
+                    closeTracker();
+                    return null;
+                }
+                if (!res.ok) throw new Error('Status pesanan belum tersedia');
+                return res.json();
             })
-            .then(html => {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const statusData = doc.getElementById('order-status-data');
-                
-                if (statusData) {
-                    const status = statusData.getAttribute('data-status');
+            .then(data => {
+                if (data) {
+                    const status = data.status;
                     const bar = document.getElementById('live-tracker-bar');
                     const textEl = document.getElementById('live-status-text');
                     const pingDot = document.getElementById('tracker-ping-dot');
@@ -722,7 +729,13 @@
 
                     if (!bar) return;
 
-                    localStorage.setItem('status_' + activeInvoice, status);
+                    if (['completed', 'cancelled'].includes(status)) {
+                        localStorage.removeItem('active_invoice');
+                        localStorage.removeItem('status_' + activeInvoice);
+                        localStorage.removeItem('closed_tracker_' + activeInvoice);
+                    } else {
+                        localStorage.setItem('status_' + activeInvoice, status);
+                    }
 
                     if (status === 'completed') {
                         textEl.innerText = "Pesanan Selesai! Silakan ambil pesanan kamu.";

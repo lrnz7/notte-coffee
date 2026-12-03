@@ -23,9 +23,13 @@ use App\Http\Controllers\Admin\CrmController;
 */
 Route::get('/', [CustomerController::class, 'index'])->name('home');
 Route::get('/menu', [CustomerController::class, 'menu'])->name('customer.menu');
-Route::post('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
-Route::get('/order/{invoice}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
-Route::post('/order/{invoice}/upload-proof', [CustomerController::class, 'uploadProof'])->name('customer.order.uploadProof');
+Route::middleware('auth:web')->group(function () {
+    Route::post('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
+    Route::get('/order/{invoice}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
+    Route::post('/order/{invoice}/upload-proof', [CustomerController::class, 'uploadProof'])->name('customer.order.uploadProof');
+    Route::get('/order/{invoice}/status', [CustomerController::class, 'orderStatus'])->name('customer.order.status');
+    Route::get('/order/{invoice}/payment-proof', [CustomerController::class, 'paymentProof'])->name('customer.order.proof');
+});
 
 /* Halaman Statis */
 Route::get('/about', [PageController::class, 'about'])->name('pages.about');
