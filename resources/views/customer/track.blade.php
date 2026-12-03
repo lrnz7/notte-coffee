@@ -118,14 +118,17 @@
 
                 <div class="space-y-6">
                     <div class="text-center">
-                        <div class="inline-block p-4 bg-white rounded-md shadow-sm mb-2">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=NOTTE-COFFEE-PAYMENT-{{ $order->invoice_number }}" alt="QRIS NOTTE" class="w-32 h-32 md:w-40 md:h-40 mx-auto">
-                        </div>
-                        <p class="text-[10px] text-gray-500 mt-2 font-bold uppercase tracking-wider">Scan QRIS NOTTE Coffee</p>
+                        @if(is_file(public_path('images/qris-merchant.png')))
+                            <img src="{{ asset('images/qris-merchant.png') }}" alt="QRIS merchant NOTTE Coffee" class="mx-auto w-40">
+                            <p>Pindai QRIS dan bayar sesuai total invoice.</p>
+                        @else
+                            <p role="status">QRIS merchant belum tersedia. Hubungi kasir sebelum membayar.</p>
+                        @endif
                     </div>
 
                     <form action="{{ route('customer.order.uploadProof', $order->invoice_number) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                         @csrf
+                        @error('payment_proof') <p role="alert">{{ $message }}</p> @enderror
                         <label for="payment_proof" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-neutral-700 hover:border-[#c5a880] bg-[#121212] rounded-md cursor-pointer transition p-4 text-center group active:scale-95">
                             <svg class="w-6 h-6 text-gray-500 group-hover:text-[#c5a880] mb-2 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
                             <span id="file-label-text" class="text-[11px] font-bold text-gray-400 group-hover:text-[#c5a880] transition uppercase tracking-wider">Upload Bukti Bayar</span>
@@ -145,7 +148,7 @@
                 <div class="p-6 bg-[#121212] border border-neutral-800 rounded-md text-center space-y-4">
                     @if($order->payment_proof)
                     <div class="w-24 h-24 mx-auto rounded-lg overflow-hidden border border-neutral-700 shadow-md">
-                        <img src="{{ asset('uploads/payment_proofs/' . $order->payment_proof) }}" alt="Bukti Transfer" class="w-full h-full object-cover grayscale opacity-70">
+                        <img src="{{ route('customer.order.proof', $order->invoice_number) }}" alt="Bukti Transfer" class="w-full h-full object-cover grayscale opacity-70">
                     </div>
                     @endif
                     
@@ -175,45 +178,27 @@
             }
         }
         
-        // Simpan active_invoice ke localStorage
-        localStorage.setItem('active_invoice', '{{ $order->invoice_number }}');
-        localStorage.setItem('status_{{ $order->invoice_number }}', '{{ $order->status }}');
-
-        // AJAX INVISIBLE POLLING (Cek status setiap 3 detik tanpa refresh layar)
-        const currentStatus = document.getElementById('order-status-data').getAttribute('data-status');
-        
+        const currentStatus = @js($order->status);
+        async function pollStatus() {
+            try {
+                const response = await fetch(@js(route('customer.order.status', $order->invoice_number)), {
+                    headers: { Accept: 'application/json' }
+                });
+                if ([401, 403, 404].includes(response.status)) {
+                    window.location.reload();
+                    return;
+                }
+                if (response.ok && (await response.json()).status !== currentStatus) {
+                    window.location.reload();
+                    return;
+                }
+            } catch (error) {
+                console.warn('Status pesanan belum dapat diperbarui.');
+            }
+            setTimeout(pollStatus, 3000);
+        }
         if (['waiting_verification', 'processing'].includes(currentStatus)) {
-            setInterval(() => {
-                fetch(window.location.href, {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                })
-                .then(response => response.text())
-                .then(html => {
-                    const parser = new DOMParser();
-                    const doc = parser.parseFromString(html, 'text/html');
-                    const newStatus = doc.getElementById('order-status-data').getAttribute('data-status');
-                    
-                    // Kalau kasir udah klik Selesai / Terima di ERP
-                    if (newStatus !== currentStatus) {
-                        // Tembak layar baru
-                        document.body.innerHTML = doc.body.innerHTML;
-                        
-                        // Kalau statusnya selesai, hajar HP pelanggan pakai Vibration API
-                        if (newStatus === 'completed') {
-                            if ("vibrate" in navigator) {
-                                // Pola getar: Getar panjang, jeda, getar cepat 3x
-                                navigator.vibrate([500, 200, 200, 100, 200, 100, 200]);
-                            }
-                        }
-                        
-                        // Eksekusi ulang script kalau status belum completed biar polling tetap jalan
-                        if (newStatus !== 'completed') {
-                            eval(doc.querySelector('script').innerHTML);
-                        }
-                    }
-                })
-                .catch(err => console.error("Polling error", err));
-            }, 3000);
+            setTimeout(pollStatus, 3000);
         }
     </script>
 </body>

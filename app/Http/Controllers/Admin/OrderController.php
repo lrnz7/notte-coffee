@@ -40,23 +40,7 @@ class OrderController extends Controller
 
     public function servePaymentProof(Order $order)
     {
-        if (!$order->payment_proof) {
-            abort(404, 'Bukti pembayaran tidak ditemukan.');
-        }
-
-        $filePath = 'payment_proofs/' . $order->payment_proof;
-        
-        if (\Illuminate\Support\Facades\Storage::disk('local')->exists($filePath)) {
-            return response()->file(\Illuminate\Support\Facades\Storage::disk('local')->path($filePath));
-        }
-
-        // Backward compatibility for existing files in public folder if any
-        $legacyPath = public_path('uploads/payment_proofs/' . $order->payment_proof);
-        if (file_exists($legacyPath)) {
-            return response()->file($legacyPath);
-        }
-
-        abort(404, 'File bukti pembayaran tidak ada di server.');
+        return $order->paymentProofResponse();
     }
 
     public function updateStatus(Request $request, Order $order)

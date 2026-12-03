@@ -96,7 +96,7 @@ class AuthController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return back()->withErrors($validator)->withInput()->with('active_tab', 'register');
+            return back()->withErrors($validator)->withInput($request->only('name', 'email', 'phone'))->with('active_tab', 'register');
         }
 
         try {
@@ -114,7 +114,8 @@ class AuthController extends Controller
 
             return redirect()->route('customer.menu')->with('success', 'Akun berhasil dibuat! Diskon 50% pesanan pertama Anda sudah aktif.');
         } catch (\Exception $e) {
-            return back()->with('error_msg', 'Gagal mendaftar: ' . $e->getMessage())->with('active_tab', 'register');
+            report($e);
+            return back()->with('error_msg', 'Pendaftaran gagal. Silakan coba lagi.')->with('active_tab', 'register');
         }
     }
 
@@ -128,6 +129,7 @@ class AuthController extends Controller
             Auth::guard('web')->logout();
         }
         
+        $request->session()->forget('active_invoice');
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
