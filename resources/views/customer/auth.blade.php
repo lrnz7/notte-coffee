@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk / Daftar — NOTTE Coffee</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css','resources/js/app.js'])
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #080808; color: #e5e5e5; }
         .font-serif-title { font-family: 'Playfair Display', serif; }
-        .bg-notte-card { background-color: #121212; }
-        .text-notte-gold { color: #c5a880; }
-        .bg-notte-gold { background-color: #c5a880; }
+
+
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-center items-center p-6 relative overflow-hidden">
@@ -19,7 +19,7 @@
     <!-- Background Glow -->
     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-[#c5a880]/10 rounded-full blur-[120px] pointer-events-none"></div>
 
-    <div class="w-full max-w-md bg-notte-card border border-neutral-800 p-8 rounded-2xl shadow-2xl relative z-10">
+    <div class="w-full max-w-md bg-notte-card border border-neutral-800 p-8 rounded-md shadow-sm relative z-10">
         
         <div class="text-center mb-8">
             <a href="{{ route('home') }}">
@@ -55,13 +55,14 @@
         <!-- FORM LOGIN -->
         <form id="form-login" action="{{ route('customer.login.post') }}" method="POST" class="space-y-4">
             @csrf
+            <input type="hidden" name="redirect_to" value="{{ request('redirect_to') === 'menu' ? 'menu' : '' }}">
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-1" class="block text-xs text-gray-400 mb-1">Email</label>
+                <input id="customer-auth.blade-field-1" type="email" name="email" value="{{ old('email') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Password</label>
-                <input type="password" name="password" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-2" class="block text-xs text-gray-400 mb-1">Password</label>
+                <input id="customer-auth.blade-field-2" type="password" name="password" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <button type="submit" class="w-full bg-notte-gold text-black font-extrabold text-xs uppercase tracking-widest py-3.5 rounded-full hover:bg-amber-600 transition shadow-lg mt-4">
                 Masuk Sekarang
@@ -72,24 +73,24 @@
         <form id="form-register" action="{{ route('customer.register.post') }}" method="POST" class="space-y-4 hidden">
             @csrf
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Nama Lengkap</label>
-                <input type="text" name="name" value="{{ old('name') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-3" class="block text-xs text-gray-400 mb-1">Nama Lengkap</label>
+                <input id="customer-auth.blade-field-3" type="text" name="name" value="{{ old('name') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-4" class="block text-xs text-gray-400 mb-1">Email</label>
+                <input id="customer-auth.blade-field-4" type="email" name="email" value="{{ old('email') }}" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Nomor WhatsApp</label>
-                <input type="text" name="phone" value="{{ old('phone') }}" placeholder="08123456789" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-5" class="block text-xs text-gray-400 mb-1">Nomor WhatsApp</label>
+                <input id="customer-auth.blade-field-5" type="text" name="phone" value="{{ old('phone') }}" placeholder="08123456789" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Password</label>
-                <input type="password" name="password" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-6" class="block text-xs text-gray-400 mb-1">Password</label>
+                <input id="customer-auth.blade-field-6" type="password" name="password" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <div>
-                <label class="block text-xs text-gray-400 mb-1">Konfirmasi Password</label>
-                <input type="password" name="password_confirmation" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
+                <label for="customer-auth.blade-field-7" class="block text-xs text-gray-400 mb-1">Konfirmasi Password</label>
+                <input id="customer-auth.blade-field-7" type="password" name="password_confirmation" required class="w-full bg-[#080808] border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">
             </div>
             <button type="submit" class="w-full bg-notte-gold text-black font-extrabold text-xs uppercase tracking-widest py-3.5 rounded-full hover:bg-amber-600 transition shadow-lg mt-4">
                 Daftar & Klaim Diskon 50%

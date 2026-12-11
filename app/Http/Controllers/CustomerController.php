@@ -4,184 +4,171 @@ namespace App\Http\Controllers;
 
 use App\Models\Menu;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\User;
+use App\Services\PaymentProof;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CustomerController extends Controller
 {
     public function index()
     {
         $menus = Menu::where('is_active', true)->get();
+
         return view('landing', compact('menus'));
     }
 
     public function menu()
     {
         $menus = Menu::where('is_active', true)->get();
+
         return view('customer.menu', compact('menus'));
     }
 
     public function checkout(Request $request)
     {
-        $request->validate([
-            'customer_name' => 'required|string|max:255',
-            'customer_phone' => 'required|string|max:20',
-            'order_type' => 'required|in:delivery,pickup',
-            'shipping_address' => 'required_if:order_type,delivery',
-            'cart' => 'required|array|min:1',
-        ]);
-
-        DB::beginTransaction();
-        try {
-            // CEK LIMIT ANTREAN DAPUR
-            $maxQueue = config('notte.max_kitchen_queue', 5);
-            $activeOrders = Order::where('status', 'processing')->count();
-            if ($activeOrders >= $maxQueue) {
-                throw new \Exception("Mohon maaf Kak, antrean dapur saat ini sedang padat ({$activeOrders}/{$maxQueue} pesanan). Mohon tunggu beberapa saat sebelum membuat pesanan baru.");
-            }
-
-            $totalAmount = 0;
-            $totalCogs = 0;
-            $totalHpp = 0;
-            $discountAmount = 0;
-            
-            $user = Auth::user();
-            $isCustomer = ($user && $user->role === 'customer');
-
-            // Hitung Total Belanja & HPP (Moving Average Cost dari Resep Bahan Baku)
-            foreach ($request->cart as $item) {
-                $menu = Menu::with('recipes.material')->lockForUpdate()->findOrFail($item['menu_id']);
-                $quantity = (int)$item['quantity'];
-                
-                $itemPrice = $menu->selling_price;
-
-                $itemHpp = 0;
-                foreach ($menu->recipes as $recipe) {
-                    if ($recipe->material) {
-                        $qtyReq = $recipe->quantity ?? $recipe->quantity_required ?? 0;
-                        $itemHpp += ($qtyReq * (float) $recipe->material->unit_price);
-                    }
-                }
-                if ($itemHpp == 0) {
-                    $itemHpp = method_exists($menu, 'getCalculatedHppAttribute') ? $menu->calculated_hpp : ($menu->selling_price * 0.4);
-                }
-
-                $totalAmount += $itemPrice * $quantity;
-                $totalCogs += $itemHpp * $quantity;
-                $totalHpp += $itemHpp * $quantity;
-            }
-
-            // Potongan Diskon 50% Pengguna Baru (Hanya untuk Customer)
-            if ($isCustomer && !$user->has_claimed_welcome_discount) {
-                $discountAmount = $totalAmount * 0.5;
-                $totalAmount = $totalAmount - $discountAmount;
-                
-                User::where('id', $user->id)->update(['has_claimed_welcome_discount' => true]);
-            }
-
-            // Buat Master Order di ERP Admin
-            $order = Order::create([
-                'user_id' => $isCustomer ? $user->id : null,
-                'invoice_number' => 'INV-ONLINE-' . time(),
-                'customer_name' => $request->customer_name,
-                'customer_phone' => $request->customer_phone,
-                'shipping_address' => $request->shipping_address ?? '-',
-                'order_type' => $request->order_type,
-                'payment_method' => 'qris',
-                'order_source' => 'online',
-                'source' => 'web',
-                'status' => 'pending_payment',
-                'total_amount' => $totalAmount,
-                'total_cogs' => $totalCogs,
-                'total_hpp' => $totalHpp,
-                'discount_amount' => $discountAmount,
-                'gross_profit' => $totalAmount - $totalHpp,
+        $user = $request->user('web');
+        abort_unless($user && $user->role === 'customer', 403);
+        $key = $request->validate(['checkout_key' => 'required|uuid'])['checkout_key'];
+        $key = 'web-'.$user->id.'-'.$key;
+        $order = $user->orders()->where('transaction_key', $key)->first();
+        if (! $order) {
+            $data = $request->validate([
+                'customer_name' => 'required|string|max:255', 'customer_phone' => 'required|string|max:20',
+                'order_type' => 'required|in:delivery,pickup', 'shipping_address' => 'required_if:order_type,delivery|nullable|string|max:1000',
+                'latitude' => 'exclude_unless:order_type,delivery|required|numeric|between:-90,90',
+                'longitude' => 'exclude_unless:order_type,delivery|required|numeric|between:-180,180',
+                'cart' => 'required|array|min:1|max:100', 'cart.*.quantity' => 'required|integer|min:1|max:999',
+                'cart.*.menu_id' => ['required', 'integer', Rule::exists('menus', 'id')->where('is_active', true)],
+                'cart.*.note' => 'nullable|string|max:255',
             ]);
+            if ($data['order_type'] === 'delivery') {
+                $lat = deg2rad($data['latitude']);
+                $origin = deg2rad(config('notte.latitude'));
+                $a = sin(($lat - $origin) / 2) ** 2 + cos($origin) * cos($lat) * sin(deg2rad($data['longitude'] - config('notte.longitude')) / 2) ** 2;
+                if (6371 * 2 * asin(sqrt(min(1, $a))) > 3) {
+                    throw ValidationException::withMessages(['shipping_address' => 'Lokasi pengiriman melebihi 3 km dari kedai.']);
+                }
+            }
+            $order = DB::transaction(function () use ($data, $key, $user) {
+                $existing = $user->orders()->where('transaction_key', $key)->first();
+                if ($existing) {
+                    return $existing;
+                }
 
-            // Simpan Detail Item Order
-            foreach ($request->cart as $item) {
-                $menu = Menu::with('recipes.material')->findOrFail($item['menu_id']);
-                $quantity = (int)$item['quantity'];
-                
-                $itemHpp = 0;
-                foreach ($menu->recipes as $recipe) {
-                    if ($recipe->material) {
-                        $qtyReq = $recipe->quantity ?? $recipe->quantity_required ?? 0;
-                        $itemHpp += ($qtyReq * (float) $recipe->material->unit_price);
+                $menus = Menu::with('recipes.material')->where('is_active', true)->whereIn('id', array_column($data['cart'], 'menu_id'))->get()->keyBy('id');
+                $subtotal = $cost = 0;
+                $items = [];
+                foreach ($data['cart'] as $item) {
+                    $menu = $menus->get($item['menu_id']);
+                    if (! $menu) {
+                        throw ValidationException::withMessages(['cart' => 'Menu sudah tidak tersedia.']);
                     }
+                    $hpp = $menu->calculated_hpp;
+                    $subtotal += $menu->selling_price * $item['quantity'];
+                    $cost += $hpp * $item['quantity'];
+                    $items[] = $item + ['price_at_purchase' => $menu->selling_price, 'cogs_at_purchase' => $hpp];
                 }
-                if ($itemHpp == 0) {
-                    $itemHpp = method_exists($menu, 'getCalculatedHppAttribute') ? $menu->calculated_hpp : ($menu->selling_price * 0.4);
-                }
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'menu_id' => $menu->id,
-                    'quantity' => $quantity,
-                    'price_at_purchase' => $menu->selling_price,
-                    'cogs_at_purchase' => $itemHpp,
-                    'note' => $item['note'] ?? '-',
+                $claimed = User::whereKey($user->id)->where('has_claimed_welcome_discount', false)->update(['has_claimed_welcome_discount' => true]);
+                $discount = $claimed ? round($subtotal / 2, 2) : 0;
+                $order = $user->orders()->create([
+                    'transaction_key' => $key, 'invoice_number' => 'INV-ONLINE-'.Str::ulid(),
+                    'customer_name' => $data['customer_name'], 'customer_phone' => $data['customer_phone'],
+                    'order_type' => $data['order_type'], 'shipping_address' => $data['shipping_address'] ?? null,
+                    'payment_method' => 'qris', 'order_source' => 'online', 'order_channel' => 'web', 'status' => 'pending_payment',
+                    'total_amount' => $subtotal - $discount, 'discount_amount' => $discount, 'total_hpp' => $cost, 'total_cogs' => $cost,
+                    'gross_profit' => $subtotal - $discount - $cost,
                 ]);
-            }
+                $order->orderItems()->createMany($items);
 
-            DB::commit();
-
-            session(['active_invoice' => $order->invoice_number]);
-
-            return redirect()->route('customer.order.track', $order->invoice_number)
-                ->with('success', 'Pesanan berhasil dibuat! Silakan bayar via QRIS.');
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', $e->getMessage());
+                return $order;
+            }, 3);
         }
+        $request->session()->put('active_invoice', $order->invoice_number);
+
+        return redirect()->route('customer.order.track', $order->invoice_number);
     }
 
-    public function trackOrder($invoice)
+    private function ownedOrder(Request $request, string $invoice): Order
     {
-        $order = Order::with('orderItems.menu')->where('invoice_number', $invoice)->firstOrFail();
-        session(['active_invoice' => $order->invoice_number]);
-        return view('customer.track', compact('order'));
+        $user = $request->user('web');
+        abort_unless($user, 403);
+        $order = $user->orders()->where('invoice_number', $invoice)->first();
+        if ($order) {
+            return $order;
+        }
+        $token = $request->query('token') ?: $request->session()->get('guest_orders.'.$invoice);
+        abort_unless(is_string($token) && strlen($token) === 64, 404);
+        $order = Order::whereNull('user_id')->where('invoice_number', $invoice)->where('guest_token', $token)->firstOrFail();
+        $request->session()->put('guest_orders.'.$invoice, $token);
+
+        return $order;
     }
 
-    public function uploadProof(Request $request, $invoice)
+    public function trackOrder(Request $request, string $invoice)
     {
-        $request->validate([
-            'payment_proof' => 'required|image|mimes:jpeg,png,jpg|max:5120',
-        ]);
+        $order = $this->ownedOrder($request, $invoice)->load('orderItems.menu');
+        if ($request->query('token')) {
+            return redirect()->route('customer.order.track', array_filter(['invoice' => $invoice, 'from_history' => $request->boolean('from_history') ? 1 : null]))
+                ->header('Referrer-Policy', 'no-referrer');
+        }
+        $history = $request->boolean('from_history');
 
+        return response()->view('customer.track', compact('order', 'history'))->header('Cache-Control', 'private, no-store');
+    }
+
+    public function status(Request $request, string $invoice)
+    {
+        $order = $this->ownedOrder($request, $invoice);
+
+        return response()->json(['status' => $order->status, 'order_type' => $order->order_type])->header('Cache-Control', 'no-store');
+    }
+
+    public function proof(Request $request, string $invoice)
+    {
+        return PaymentProof::response($this->ownedOrder($request, $invoice));
+    }
+
+    public function uploadProof(Request $request, string $invoice)
+    {
+        $order = $this->ownedOrder($request, $invoice);
+        $request->validate(['payment_proof' => 'required|image|mimes:jpeg,jpg,png|max:5120']);
+        $path = null;
         try {
-            $order = Order::where('invoice_number', $invoice)->firstOrFail();
+            $path = $request->file('payment_proof')->store('payment_proofs', 'local');
+            if (! $path) {
+                throw new \RuntimeException('Private storage unavailable');
+            }
+            $updated = Order::whereKey($order->id)->where('status', 'pending_payment')->update([
+                'payment_proof' => basename($path), 'status' => 'waiting_verification',
+            ]);
+            if (! $updated) {
+                Storage::disk('local')->delete($path);
 
-            if ($request->hasFile('payment_proof')) {
-                $file = $request->file('payment_proof');
-                
-                // Simpan secara aman di disk 'local' (storage/app/payment_proofs)
-                $path = $file->store('payment_proofs', 'local');
-                $filename = basename($path);
-
-                $order->update([
-                    'payment_proof' => $filename,
-                    'status' => 'waiting_verification',
-                ]);
-
-                return back()->with('success', 'Bukti pembayaran berhasil terkirim!');
+                return back()->withErrors(['payment_proof' => 'Status pesanan sudah berubah.']);
             }
 
-            return back()->with('error', 'File bukti pembayaran tidak ditemukan.');
+            return back()->with('success', 'Bukti pembayaran diterima.');
+        } catch (\Throwable $e) {
+            report($e);
+            if ($path) {
+                Storage::disk('local')->delete($path);
+            }
 
-        } catch (\Exception $e) {
-            return back()->with('error', 'Error: ' . $e->getMessage());
+            return back()->withErrors(['payment_proof' => 'Bukti belum tersimpan. Coba kembali.']);
         }
     }
 
     public function account()
     {
         $user = Auth::user();
-        $orders = Order::where('user_id', $user->id)->orderBy('created_at', 'desc')->get();
+        $orders = Order::where('user_id', $user->id)->orderBy('created_at', 'desc')->paginate(25);
+
         return view('customer.account', compact('user', 'orders'));
     }
 

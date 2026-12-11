@@ -22,7 +22,7 @@
                     </span>
                     <h3 class="text-lg md:text-xl font-bold text-gray-900 mt-2 leading-tight">{{ $menu->name }}</h3>
                 </div>
-                <p class="text-base md:text-lg font-black text-amber-600">
+                <p class="text-base md:text-lg font-black text-amber-600 font-mono tabular-nums">
                     Rp{{ number_format($menu->selling_price, 0, ',', '.') }}
                 </p>
             </div>
@@ -37,10 +37,10 @@
                         <span class="truncate pr-2">
                             <span class="text-gray-400 mr-1">•</span>
                             <span class="font-semibold">{{ $recipe->ingredient->name ?? 'Bahan Tidak Ditemukan' }}</span> 
-                            <span class="text-gray-500">({{ $recipe->quantity }} {{ $recipe->ingredient->unit ?? 'unit' }})</span>
+                            <span class="text-gray-500">(<span class="font-mono tabular-nums">{{ $recipe->quantity }}</span> {{ $recipe->ingredient->unit ?? 'unit' }})</span>
                         </span>
-                        <span class="font-bold text-gray-800 shrink-0">
-                            Rp{{ number_format($recipe->quantity * ($recipe->ingredient->unit_price ?? 0), 0, ',', '.') }}
+                        <span class="font-bold text-gray-800 shrink-0 font-mono tabular-nums">
+                            Rp{{ number_format($recipe->quantity * ($recipe->ingredient->cost_per_unit ?? 0), 0, ',', '.') }}
                         </span>
                     </li>
                     @empty
@@ -53,11 +53,11 @@
         <div class="border-t border-gray-100 pt-3 flex justify-between items-center mt-auto">
             <div>
                 <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-0.5">Estimasi HPP</span>
-                <p class="font-black text-slate-800 text-sm">Rp{{ number_format($menu->calculated_hpp, 0, ',', '.') }}</p>
+                <p class="font-black text-slate-800 text-sm font-mono tabular-nums">Rp{{ number_format($menu->calculated_hpp, 0, ',', '.') }}</p>
             </div>
             <div>
                 <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block mb-0.5">Laba Bersih/Cup</span>
-                <p class="font-black text-emerald-600 text-sm">
+                <p class="font-black text-emerald-600 text-sm font-mono tabular-nums">
                     Rp{{ number_format($menu->selling_price - $menu->calculated_hpp, 0, ',', '.') }}
                 </p>
             </div>

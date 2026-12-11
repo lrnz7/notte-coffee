@@ -8,11 +8,13 @@ class Order extends Model
 {
     use HasFactory;
 
+    protected $hidden = ['guest_token', 'transaction_key'];
+
     protected $fillable = [
         'user_id', 'invoice_number', 'customer_name', 'customer_phone', 
         'shipping_address', 'order_type', 'payment_method', 'status', 
         'total_amount', 'total_cogs', 'discount_amount', 'gross_profit',
-        'total_hpp', 'order_source'
+        'total_hpp', 'order_source', 'transaction_key', 'shift_id', 'order_channel', 'sold_at', 'synced_at'
     ];
 
     public function orderItems()

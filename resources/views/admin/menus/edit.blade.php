@@ -23,18 +23,18 @@
 
         <div class="space-y-4 mb-6">
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Menu</label>
-                <input type="text" name="name" value="{{ old('name', $menu->name) }}" required class="w-full border border-gray-300 p-2.5 rounded text-sm focus:ring-amber-500 focus:border-amber-500">
+                <label for="menus-edit.blade-field-1" class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Menu</label>
+                <input id="menus-edit.blade-field-1" type="text" name="name" value="{{ old('name', $menu->name) }}" required class="w-full border border-gray-300 p-2.5 rounded text-sm focus:ring-amber-500 focus:border-amber-500">
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kategori</label>
-                    <input type="text" name="category" value="{{ old('category', $menu->category) }}" required class="w-full border border-gray-300 p-2.5 rounded text-sm">
+                    <label for="menus-edit.blade-field-2" class="block text-xs font-bold text-gray-700 uppercase mb-1">Kategori</label>
+                    <input id="menus-edit.blade-field-2" type="text" name="category" value="{{ old('category', $menu->category) }}" required class="w-full border border-gray-300 p-2.5 rounded text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Harga Jual (Rp)</label>
-                    <input type="number" name="selling_price" value="{{ old('selling_price', $menu->selling_price) }}" required class="w-full border border-gray-300 p-2.5 rounded text-sm">
+                    <label for="menus-edit.blade-field-3" class="block text-xs font-bold text-gray-700 uppercase mb-1">Harga Jual (Rp)</label>
+                    <input id="menus-edit.blade-field-3" type="number" name="selling_price" value="{{ old('selling_price', $menu->selling_price) }}" required class="w-full border border-gray-300 p-2.5 rounded text-sm">
                 </div>
             </div>
 
@@ -50,8 +50,8 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Deskripsi Singkat</label>
-                <textarea name="description" rows="2" class="w-full border border-gray-300 p-2.5 rounded text-sm">{{ old('description', $menu->description) }}</textarea>
+                <label for="menus-edit.blade-field-4" class="block text-xs font-bold text-gray-700 uppercase mb-1">Deskripsi Singkat</label>
+                <textarea id="menus-edit.blade-field-4" name="description" rows="2" class="w-full border border-gray-300 p-2.5 rounded text-sm">{{ old('description', $menu->description) }}</textarea>
             </div>
         </div>
 
@@ -62,26 +62,26 @@
             <div id="materials-container" class="space-y-3">
                 @forelse($menu->materials as $menuMaterial)
                 <div class="flex items-center space-x-3 material-row">
-                    <select name="materials[]" required class="flex-1 border border-gray-300 p-2 rounded text-sm">
+                    <label>Bahan<select name="materials[]" required class="flex-1 border border-gray-300 p-2 rounded text-sm">
                         <option value="">-- Pilih Bahan Baku --</option>
                         @foreach($materials as $mat)
                             <option value="{{ $mat->id }}" {{ (int)$mat->id === (int)$menuMaterial->id ? 'selected' : '' }}>
-                                {{ $mat->name }} (Stok: {{ $mat->stock_quantity }} {{$mat->unit }})
+                                {{ $mat->name }} (Stok: {{ $mat->stock }} {{$mat->unit }})
                             </option>
                         @endforeach
-                    </select>
-                    <input type="number" step="0.01" name="amounts[]" value="{{ $menuMaterial->pivot->quantity_required }}" placeholder="Jumlah" required class="w-32 border border-gray-300 p-2 rounded text-sm">
+                    </select></label>
+                    <label>Takaran<input type="number" step="0.01" name="amounts[]" value="{{ $menuMaterial->pivot->quantity }}" placeholder="Jumlah" required class="w-32 border border-gray-300 p-2 rounded text-sm"></label>
                     <button type="button" onclick="removeRow(this)" class="bg-red-100 text-red-600 px-3 py-2 rounded text-xs font-bold hover:bg-red-200">Hapus</button>
                 </div>
                 @empty
                 <div class="flex items-center space-x-3 material-row">
-                    <select name="materials[]" required class="flex-1 border border-gray-300 p-2 rounded text-sm">
+                    <label>Bahan<select name="materials[]" required class="flex-1 border border-gray-300 p-2 rounded text-sm">
                         <option value="">-- Pilih Bahan Baku --</option>
                         @foreach($materials as $mat)
-                            <option value="{{ $mat->id }}">{{ $mat->name }} (Stok: {{ $mat->stock_quantity }} {{$mat->unit }})</option>
+                            <option value="{{ $mat->id }}">{{ $mat->name }} (Stok: {{ $mat->stock }} {{$mat->unit }})</option>
                         @endforeach
-                    </select>
-                    <input type="number" step="0.01" name="amounts[]" placeholder="Jumlah" required class="w-32 border border-gray-300 p-2 rounded text-sm">
+                    </select></label>
+                    <label>Takaran<input type="number" step="0.01" name="amounts[]" placeholder="Jumlah" required class="w-32 border border-gray-300 p-2 rounded text-sm"></label>
                     <button type="button" onclick="removeRow(this)" class="bg-red-100 text-red-600 px-3 py-2 rounded text-xs font-bold hover:bg-red-200">Hapus</button>
                 </div>
                 @endforelse
@@ -104,18 +104,16 @@
 
     function addMaterialRow() {
         const container = document.getElementById('materials-container');
-        let optionsHtml = '<option value="">-- Pilih Bahan Baku --</option>';
-        materialsData.forEach(mat => {
-            optionsHtml += `<option value="${mat.id}">${mat.name} (Stok: ${mat.stock_quantity} ${mat.unit})</option>`;
-        });
-
         const row = document.createElement('div');
         row.className = 'flex items-center space-x-3 material-row';
         row.innerHTML = `
-            <select name="materials[]" required class="flex-1 border border-gray-300 p-2 rounded text-sm">${optionsHtml}</select>
-            <input type="number" step="0.01" name="amounts[]" placeholder="Jumlah" required class="w-32 border border-gray-300 p-2 rounded text-sm">
+            <label>Bahan<select name="materials[]" required class="flex-1 border border-gray-300 p-2 rounded text-sm"><option value="">Pilih bahan</option></select></label>
+            <label>Takaran<input type="number" step="0.01" name="amounts[]" placeholder="Jumlah" required class="w-32 border border-gray-300 p-2 rounded text-sm"></label>
             <button type="button" onclick="removeRow(this)" class="bg-red-100 text-red-600 px-3 py-2 rounded text-xs font-bold hover:bg-red-200">Hapus</button>
         `;
+        for (const mat of materialsData) {
+            row.querySelector('select').add(new Option(mat.name + ' (' + mat.stock + ' ' + mat.unit + ')',mat.id));
+        }
         container.appendChild(row);
     }
 

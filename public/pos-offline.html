@@ -1,0 +1,11 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>POS offline · NOTTE</title>
+<style>body{font:1rem system-ui;background:#faf6ed;color:#302a26;margin:2rem auto;max-width:40rem;padding:1rem}label{display:block;margin:1rem 0}input,select,button{min-height:44px;font:inherit}output,li{font-family:monospace;font-variant-numeric:tabular-nums}button{background:#302a26;color:white;border:1px solid;padding:0 1rem}*:focus-visible{outline:3px solid #89521c}</style>
+<h1>Kasir offline</h1><p>Pembayaran disimpan pada perangkat ini sampai tersambung kembali.</p>
+<form id="ticket"><label>Pelanggan atau meja <input id="buyer" required maxlength="255"></label><label>Menu <select id="menu"></select></label><label>Jumlah <input id="qty" type="number" min="1" max="999" value="1"></label>
+<label>Es <select id="ice"><option>Normal Ice</option><option>Less Ice</option><option>No Ice</option></select></label>
+<label>Gula <select id="sugar"><option>Normal Sugar</option><option>Less Sugar</option><option>No Sugar</option></select></label>
+<button type="button" id="add">Tambah item</button><ul id="items"></ul>
+<label>Kanal <select id="channel"><option value="pos">POS</option><option value="gofood">GoFood</option><option value="grabfood">GrabFood</option><option value="shopeefood">ShopeeFood</option></select></label>
+<label>Pembayaran <select id="method"><option value="cash">Tunai</option><option value="qris">QRIS</option><option value="transfer">Transfer</option></select></label>
+<p>Total <output id="amount">Rp0</output></p><button id="save">Simpan pembayaran</button></form><p role="status" id="status"></p>
+<a href="/admin/pos">Buka kembali terminal</a><script src="/js/pos-offline-sync.js"></script><script src="/js/pos-offline-page.js"></script></html>

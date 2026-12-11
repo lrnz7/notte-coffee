@@ -6,27 +6,27 @@
     <form action="{{ route('materials.store') }}" method="POST" class="space-y-4">
         @csrf
         <div>
-            <label class="block text-sm font-medium text-gray-700">Nama Bahan</label>
-            <input type="text" name="name" required placeholder="Contoh: Milk UHT" class="w-full mt-1 p-2 border rounded-md">
+            <label for="materials-create.blade-field-1" class="block text-sm font-medium text-gray-700">Nama Bahan</label>
+            <input id="materials-create.blade-field-1" type="text" name="name" required placeholder="Contoh: Milk UHT" class="w-full mt-1 p-2 border rounded-md">
         </div>
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Satuan (Unit)</label>
-                <input type="text" name="unit" required placeholder="gram / ml / pcs" class="w-full mt-1 p-2 border rounded-md">
+                <label for="materials-create.blade-field-2" class="block text-sm font-medium text-gray-700">Satuan (Unit)</label>
+                <input id="materials-create.blade-field-2" type="text" name="unit" required placeholder="gram / ml / pcs" class="w-full mt-1 p-2 border rounded-md">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Harga per Unit (Rp)</label>
-                <input type="number" step="0.01" name="unit_price" required placeholder="25" class="w-full mt-1 p-2 border rounded-md">
+                <label for="materials-create.blade-field-3" class="block text-sm font-medium text-gray-700">Harga per Unit (Rp)</label>
+                <input id="materials-create.blade-field-3" type="number" step="0.01" name="cost_per_unit" required placeholder="25" class="w-full mt-1 p-2 border rounded-md">
             </div>
         </div>
         <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700">Jumlah Stok Awal</label>
-                <input type="number" step="0.01" name="stock_quantity" required placeholder="5000" class="w-full mt-1 p-2 border rounded-md">
+                <label for="materials-create.blade-field-4" class="block text-sm font-medium text-gray-700">Jumlah Stok Awal</label>
+                <input id="materials-create.blade-field-4" type="number" step="0.01" name="stock" required placeholder="5000" class="w-full mt-1 p-2 border rounded-md">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700">Batas Minimal Alert</label>
-                <input type="number" step="0.01" name="min_stock_alert" required placeholder="1000" class="w-full mt-1 p-2 border rounded-md">
+                <label for="materials-create.blade-field-5" class="block text-sm font-medium text-gray-700">Batas Minimal Alert</label>
+                <input id="materials-create.blade-field-5" type="number" step="0.01" name="min_stock_alert" required placeholder="1000" class="w-full mt-1 p-2 border rounded-md">
             </div>
         </div>
         <div class="flex justify-end space-x-3 pt-4">

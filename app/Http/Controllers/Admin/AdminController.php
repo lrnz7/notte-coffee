@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
-use App\Models\Material;
+use App\Models\Ingredient;
 use App\Models\Menu;
 use App\Models\CashFlow;
 use App\Traits\FilterableByDate;
@@ -36,7 +36,7 @@ class AdminController extends Controller
         // 1b. Operational Expenditure (Opex) dengan Filter Tanggal
         $opexQuery = CashFlow::whereIn('type', ['expense', 'outflow'])
             ->where('category', '!=', 'Material Restock')
-            ->where('category', '!=', 'Belanja Bahan Baku');
+            ->whereNotIn('category', ['Belanja Bahan Baku','Refund']);
         $this->applyDateFilter($opexQuery, $dateFilter, 'created_at');
         $opex = $opexQuery->sum('amount');
 
@@ -45,7 +45,7 @@ class AdminController extends Controller
 
         // 1d. Omnichannel Split (Sesuai rentang tanggal)
         $omnichannelSplit = (clone $completedOrdersQuery)
-            ->selectRaw('COALESCE(order_source, "pos") as channel, SUM(total_amount) as total_sales, COUNT(*) as order_count')
+            ->selectRaw('COALESCE(order_channel, order_source) as channel, SUM(total_amount) as total_sales, COUNT(*) as order_count')
             ->groupBy('channel')
             ->get()
             ->keyBy('channel');
@@ -65,7 +65,7 @@ class AdminController extends Controller
         $pendingOrdersCount = Order::where('status', 'pending_payment')->count();
 
         // 4. Low Stock Alert (Bahan baku yang stoknya <= min_stock_alert)
-        $lowStockMaterials = Material::whereRaw('stock_quantity <= min_stock_alert')->get();
+        $lowStockMaterials = Ingredient::whereRaw('stock <= min_stock_alert')->get();
 
         // 5. Pesanan Terbaru
         $recentOrdersQuery = Order::latest()->take(30);

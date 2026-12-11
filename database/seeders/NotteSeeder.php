@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
-use App\Models\Material;
+use App\Models\Ingredient;
 use App\Models\Menu;
 use App\Models\Recipe;
 
@@ -13,35 +13,38 @@ class NotteSeeder extends Seeder
     public function run(): void
     {
         // 1. Matikan penjaga Foreign Key MySQL sementara
-        Schema::disableForeignKeyConstraints();
+        if (!app()->environment(['local','testing']) || \App\Models\Order::exists()) {
+            throw new \RuntimeException('Seeder katalog hanya dapat dijalankan pada lingkungan pengembangan tanpa transaksi.');
+        }
+        Schema::withoutForeignKeyConstraints(function () {
 
         // Bersihkan tabel sebelum seeding ulang (optional, tapi aman)
         Menu::truncate();
-        Material::truncate();
+        Ingredient::truncate();
         Recipe::truncate();
 
         // 2. Data Dummy Bahan Baku (Kembali pakai Material)
-        $beans = Material::create([
+        $beans = Ingredient::create([
             'name' => 'Beans Arabica Blend',
             'unit' => 'gram',
-            'unit_price' => 350.00, // Rp350 per gram
-            'stock_quantity' => 1000.00, // 1 Kg
+            'cost_per_unit' => 350.00, // Rp350 per gram
+            'stock' => 1000.00, // 1 Kg
             'min_stock_alert' => 200.00,
         ]);
 
-        $milk = Material::create([
+        $milk = Ingredient::create([
             'name' => 'Susu UHT Full Cream',
             'unit' => 'ml',
-            'unit_price' => 25.00, // Rp25 per ml
-            'stock_quantity' => 5000.00, // 5 Liter
+            'cost_per_unit' => 25.00, // Rp25 per ml
+            'stock' => 5000.00, // 5 Liter
             'min_stock_alert' => 1000.00,
         ]);
 
-        $syrup = Material::create([
+        $syrup = Ingredient::create([
             'name' => 'Butterscotch Syrup',
             'unit' => 'ml',
-            'unit_price' => 150.00, // Rp150 per ml
-            'stock_quantity' => 1000.00, // 1 Liter
+            'cost_per_unit' => 150.00, // Rp150 per ml
+            'stock' => 1000.00, // 1 Liter
             'min_stock_alert' => 200.00,
         ]);
 
@@ -273,6 +276,6 @@ class NotteSeeder extends Seeder
         }
 
         // 5. Nyalakan lagi penjaga Foreign Key MySQL
-        Schema::enableForeignKeyConstraints();
+        });
     }
 }

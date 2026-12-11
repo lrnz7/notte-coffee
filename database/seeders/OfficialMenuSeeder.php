@@ -4,15 +4,19 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Menu;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class OfficialMenuSeeder extends Seeder
 {
     public function run()
     {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        if (!app()->environment(['local','testing']) || \App\Models\Order::exists()) {
+            throw new \RuntimeException('Seeder katalog hanya dapat dijalankan pada lingkungan pengembangan tanpa transaksi.');
+        }
+        Schema::withoutForeignKeyConstraints(function () {
+        \App\Models\Recipe::truncate();
         Menu::truncate();
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        });
 
         $menus = [
             // ==========================================

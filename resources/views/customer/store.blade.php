@@ -57,7 +57,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @forelse ($menus as$menu)
+            @forelse ($menus as $menu)
             <div class="bg-notte-card border border-neutral-800/80 group flex flex-col justify-between hover:border-notte-gold/50 transition duration-500 overflow-hidden rounded-lg">
                 
                 <!-- Gambar Produk -->
@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="pt-4 border-t border-neutral-800/80 flex justify-between items-center mt-auto">
-                        <span class="font-serif-title text-xl text-gray-200">Rp{{ number_format($menu->selling_price, 0, ',', '.') }}</span>
+                        <span class="font-serif-title text-xl text-gray-200 font-mono tabular-nums">Rp{{ number_format($menu->selling_price, 0, ',', '.') }}</span>
                         <button onclick="openModifierModal({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{$menu->selling_price }})" 
                             class="text-xs font-bold border border-neutral-700 text-gray-300 hover:border-notte-gold hover:text-notte-gold px-5 py-2.5 rounded-md transition uppercase tracking-wider">
                             + Tambah

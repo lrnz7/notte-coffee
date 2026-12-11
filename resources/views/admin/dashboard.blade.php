@@ -33,7 +33,7 @@
         <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
             <span>Gross Revenue</span>
         </div>
-        <h3 class="text-2xl font-extrabold text-amber-600 mt-2">Rp{{ number_format($grossRevenue ?? $totalRevenue, 0, ',', '.') }}</h3>
+        <h3 class="text-2xl font-extrabold text-amber-600 mt-2 font-mono tabular-nums">Rp{{ number_format($grossRevenue ?? $totalRevenue, 0, ',', '.') }}</h3>
         <p class="text-xs text-gray-500 mt-1">Total Penjualan Sebelum HPP & Biaya</p>
     </div>
 
@@ -42,7 +42,7 @@
         <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
             <span>Gross Profit</span>
         </div>
-        <h3 class="text-2xl font-extrabold text-emerald-600 mt-2">Rp{{ number_format($grossProfit, 0, ',', '.') }}</h3>
+        <h3 class="text-2xl font-extrabold text-emerald-600 mt-2 font-mono tabular-nums">Rp{{ number_format($grossProfit, 0, ',', '.') }}</h3>
         <p class="text-xs text-gray-500 mt-1">Omzet - HPP (Rp{{ number_format($totalHpp, 0, ',', '.') }})</p>
     </div>
 
@@ -51,7 +51,7 @@
         <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
             <span>Pengeluaran</span>
         </div>
-        <h3 class="text-2xl font-extrabold text-rose-600 mt-2">Rp{{ number_format($opex, 0, ',', '.') }}</h3>
+        <h3 class="text-2xl font-extrabold text-rose-600 mt-2 font-mono tabular-nums">Rp{{ number_format($opex, 0, ',', '.') }}</h3>
         <p class="text-xs text-gray-500 mt-1">Total Biaya Operasional (Opex)</p>
     </div>
 
@@ -60,7 +60,7 @@
         <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
             <span>Net Profit</span>
         </div>
-        <h3 class="text-2xl font-extrabold {{ $netProfit >= 0 ? 'text-blue-600' : 'text-rose-700' }} mt-2">
+        <h3 class="text-2xl font-extrabold {{ $netProfit >= 0 ? 'text-blue-600' : 'text-rose-700' }} mt-2 font-mono tabular-nums">
             Rp{{ number_format($netProfit, 0, ',', '.') }}
         </h3>
         <p class="text-xs text-gray-500 mt-1">Laba Kotor - Operasional</p>
@@ -69,20 +69,7 @@
     <!-- Card 5: Omnichannel Sales Split -->
     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
         <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Penjualan</p>
-        <div class="space-y-1.5 text-xs">
-            <div class="flex justify-between items-center">
-                <span class="font-medium text-gray-600">POS (Offline):</span>
-                <span class="font-bold text-gray-800">Rp{{ number_format($omnichannelSplit->get('pos')->total_sales ?? 0, 0, ',', '.') }}</span>
-            </div>
-            <div class="flex justify-between items-center">
-                <span class="font-medium text-gray-600">Online Web:</span>
-                <span class="font-bold text-gray-800">Rp{{ number_format($omnichannelSplit->get('online')->total_sales ?? 0, 0, ',', '.') }}</span>
-            </div>
-            <div class="flex justify-between items-center">
-                <span class="font-medium text-gray-600">Event TFEST:</span>
-                <span class="font-bold text-gray-800">Rp{{ number_format($omnichannelSplit->get('tfest_2026')->total_sales ?? 0, 0, ',', '.') }}</span>
-            </div>
-        </div>
+        @include('admin.partials.channel_sales')
     </div>
 </div>
 
@@ -115,7 +102,7 @@
     <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 pb-3 border-b gap-3">
             <h3 class="font-bold text-gray-800">Transaksi Terbaru</h3>
-            
+
             <!-- TAB NAVIGASI JALUR TRANSAKSI -->
             <div class="flex space-x-1 bg-gray-100 p-1 rounded-lg text-xs font-bold">
                 <button @click="tab = 'all'" :class="tab === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-900'" class="px-3 py-1.5 rounded-md transition">Semua</button>
@@ -139,19 +126,19 @@
                 <tbody class="divide-y divide-gray-50">
                     @forelse($recentOrders as $order)
                     <tr x-show="tab === 'all' || tab === '{{ $order->order_source }}'">
-                        <td class="py-3 font-semibold text-gray-800">{{ $order->invoice_number }}</td>
+                        <td class="py-3 font-semibold text-gray-800 font-mono tabular-nums">{{ $order->invoice_number }}</td>
                         <td class="py-3">{{ $order->customer_name }}</td>
                         <td class="py-3">
-                            <span class="px-2 py-0.5 text-[10px] font-extrabold rounded uppercase 
+                            <span class="px-2 py-0.5 text-[10px] font-extrabold rounded uppercase
                                 {{ $order->order_source == 'pos' || $order->order_source == 'offline_pos' ? 'bg-slate-100 text-slate-700' : '' }}
                                 {{ $order->order_source == 'online' || $order->order_source == 'online_web' ? 'bg-blue-100 text-blue-700' : '' }}
                                 {{ $order->order_source == 'tfest_2026' ? 'bg-purple-100 text-purple-700' : '' }}">
                                 {{ str_replace('_', ' ', $order->order_source ?? 'pos') }}
                             </span>
                         </td>
-                        <td class="py-3 font-bold text-amber-600">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</td>
+                        <td class="py-3 font-bold text-amber-600 font-mono tabular-nums">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</td>
                         <td class="py-3">
-                            <span class="px-2 py-0.5 text-xs font-bold rounded-full 
+                            <span class="px-2 py-0.5 text-xs font-bold rounded-full
                                 {{ $order->status == 'completed' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
                                 {{ strtoupper($order->status) }}
                             </span>
@@ -178,7 +165,7 @@
                     <p class="text-xs text-gray-400">Min. Alert: {{ $material->min_stock_alert }} {{ $material->unit }}</p>
                 </div>
                 <span class="px-2 py-1 bg-red-100 text-red-700 font-extrabold text-xs rounded">
-                    {{ $material->stock_quantity }} {{ $material->unit }}
+                    {{ $material->stock }} {{ $material->unit }}
                 </span>
             </div>
             @empty
@@ -222,28 +209,24 @@
         });
 
         // 2. Omnichannel Donut Chart
-        const posTotal = {{ $omnichannelSplit->get('pos')->total_sales ?? 0 }};
-        const onlineTotal = {{ $omnichannelSplit->get('online')->total_sales ?? 0 }};
-        const tfestTotal = {{ $omnichannelSplit->get('tfest_2026')->total_sales ?? 0 }};
-
         const ctxOmni = document.getElementById('omnichannelChart').getContext('2d');
         new Chart(ctxOmni, {
             type: 'doughnut',
             data: {
-                labels: ['POS Store', 'Online Web', 'Event TFEST'],
+                labels: @js($omnichannelSplit->keys()->values()),
                 datasets: [{
-                    data: [posTotal, onlineTotal, tfestTotal],
+                    data: @js($omnichannelSplit->pluck('total_sales')->values()),
                     backgroundColor: ['#64748b', '#3b82f6', '#8b5cf6']
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { 
-                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } 
+                plugins: {
+                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } }
                 }
             }
         });
     });
 </script>
-@endsection
+@endsection
