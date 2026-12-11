@@ -20,13 +20,13 @@
                 <h3 class="font-bold text-gray-900 text-sm">{{ $material->name }}</h3>
                 <p class="text-[10px] text-gray-500 font-semibold mt-0.5">Satuan: {{ $material->unit }}</p>
             </div>
-            <span class="font-black text-amber-600 text-sm">Rp{{ number_format($material->unit_price, 0, ',', '.') }}</span>
+            <span class="font-black text-amber-600 text-sm font-mono tabular-nums">Rp{{ number_format($material->cost_per_unit, 0, ',', '.') }}</span>
         </div>
         
         <div class="flex justify-between items-center text-xs py-1.5">
             <span class="text-gray-500 font-semibold">Stok Saat Ini:</span>
-            <span class="font-black text-sm {{ $material->stock_quantity <= $material->min_stock_alert ? 'text-red-600 bg-red-50 px-2 py-0.5 rounded' : 'text-slate-800' }}">
-                {{ $material->stock_quantity }}
+            <span class="font-black text-sm {{ $material->stock <= $material->min_stock_alert ? 'text-red-600 bg-red-50 px-2 py-0.5 rounded' : 'text-slate-800' }}">
+                {{ $material->stock }}
             </span>
         </div>
         <div class="flex justify-between items-center text-xs py-1.5">
@@ -72,9 +72,9 @@
             <tr class="hover:bg-gray-50 transition">
                 <td class="px-6 py-4 font-bold text-gray-900">{{ $material->name }}</td>
                 <td class="px-6 py-4 text-gray-600 font-semibold">{{ $material->unit }}</td>
-                <td class="px-6 py-4 font-bold text-gray-900">Rp{{ number_format($material->unit_price, 0, ',', '.') }}</td>
-                <td class="px-6 py-4 font-black {{ $material->stock_quantity <= $material->min_stock_alert ? 'text-red-600' : 'text-slate-800' }}">
-                    {{ $material->stock_quantity }}
+                <td class="px-6 py-4 font-bold text-gray-900 font-mono tabular-nums">Rp{{ number_format($material->cost_per_unit, 0, ',', '.') }}</td>
+                <td class="px-6 py-4 font-black {{ $material->stock <= $material->min_stock_alert ? 'text-red-600' : 'text-slate-800' }}">
+                    {{ $material->stock }}
                 </td>
                 <td class="px-6 py-4 text-gray-500 font-semibold">{{ $material->min_stock_alert }}</td>
                 <td class="px-6 py-4 text-center space-x-3">

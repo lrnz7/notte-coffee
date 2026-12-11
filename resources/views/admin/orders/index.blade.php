@@ -10,7 +10,7 @@
     <!-- Filter Status (Bisa di-swipe horizontal di HP) -->
     <div class="flex overflow-x-auto hide-scrollbar space-x-2 pb-2 md:pb-0 w-full md:w-auto snap-x">
         <a href="{{ request()->fullUrlWithQuery(['status' => null]) }}" class="shrink-0 px-3 py-2 md:py-1.5 text-[11px] md:text-xs rounded-md {{ !request('status') ? 'bg-amber-600 text-white' : 'bg-gray-200 text-gray-700' }} font-semibold hover:bg-amber-700 hover:text-white transition snap-start">Semua</a>
-        <a href="{{ request()->fullUrlWithQuery(['status' => 'waiting_verification']) }}" class="shrink-0 px-3 py-2 md:py-1.5 text-[11px] md:text-xs rounded-md {{ request('status') == 'waiting_verification' ? 'bg-purple-600 text-white' : 'bg-purple-100 text-purple-800' }} font-semibold hover:bg-purple-200 snap-start">Perlu Verifikasi</a>
+        <a href="{{ request()->fullUrlWithQuery(['status' => 'waiting_verification']) }}" class="shrink-0 px-3 py-2 md:py-1.5 text-[11px] md:text-xs rounded-md {{ request('status') == 'waiting_verification' ? 'bg-purple-600 text-white' : 'bg-amber-100 text-amber-900' }} font-semibold hover:bg-purple-200 snap-start">Perlu Verifikasi</a>
         <a href="{{ request()->fullUrlWithQuery(['status' => 'processing']) }}" class="shrink-0 px-3 py-2 md:py-1.5 text-[11px] md:text-xs rounded-md {{ request('status') == 'processing' ? 'bg-blue-600 text-white' : 'bg-blue-100 text-blue-800' }} font-semibold hover:bg-blue-200 snap-start">Diproses</a>
         <a href="{{ request()->fullUrlWithQuery(['status' => 'completed']) }}" class="shrink-0 px-3 py-2 md:py-1.5 text-[11px] md:text-xs rounded-md {{ request('status') == 'completed' ? 'bg-emerald-600 text-white' : 'bg-emerald-100 text-emerald-800' }} font-semibold hover:bg-emerald-200 snap-start">Selesai</a>
     </div>
@@ -31,14 +31,14 @@
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 flex flex-col gap-3">
         <div class="flex justify-between items-start border-b border-gray-100 pb-3">
             <div>
-                <h3 class="font-bold text-gray-900 text-sm">{{ $order->invoice_number }}</h3>
+                <h3 class="font-bold text-gray-900 text-sm font-mono tabular-nums">{{ $order->invoice_number }}</h3>
                 <p class="text-[10px] text-gray-500">{{ $order->created_at->format('d M Y, H:i') }}</p>
             </div>
             <div>
                 @if($order->status == 'pending_payment')
                     <span class="px-2 py-1 text-[9px] font-bold rounded bg-amber-100 text-amber-800 uppercase">Menunggu Bayar</span>
                 @elseif($order->status == 'waiting_verification')
-                    <span class="px-2 py-1 text-[9px] font-bold rounded bg-purple-100 text-purple-800 uppercase animate-pulse">Cek Bukti</span>
+                    <span class="px-2 py-1 text-[9px] font-bold rounded bg-amber-100 text-amber-900 uppercase">Perlu verifikasi</span>
                 @elseif($order->status == 'processing')
                     <span class="px-2 py-1 text-[9px] font-bold rounded bg-blue-100 text-blue-800 uppercase">Dapur</span>
                 @elseif($order->status == 'completed')
@@ -58,7 +58,7 @@
             </div>
             <div class="text-right">
                 <p class="text-[9px] font-bold text-gray-500 uppercase bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded inline-block mb-1">{{ $order->payment_method }}</p>
-                <p class="font-black text-amber-600 text-sm block">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p>
+                <p class="font-black text-amber-600 text-sm block font-mono tabular-nums">Rp{{ number_format($order->total_amount, 0, ',', '.') }}</p>
             </div>
         </div>
         
@@ -89,7 +89,7 @@
         <tbody class="divide-y divide-gray-100 text-sm">
             @forelse($orders as $order)
             <tr class="hover:bg-gray-50">
-                <td class="p-4 font-bold text-slate-800">
+                <td class="p-4 font-bold text-slate-800 font-mono tabular-nums">
                     {{ $order->invoice_number }}
                     <span class="block text-xs font-normal text-gray-400">{{ $order->created_at->format('d M Y H:i') }}</span>
                 </td>
@@ -101,14 +101,14 @@
                     <span class="inline-block px-2 py-0.5 text-xs font-bold rounded uppercase bg-amber-100 text-amber-800">E-COMMERCE</span>
                     <span class="block text-xs text-gray-500 uppercase mt-1">{{ $order->payment_method }}</span>
                 </td>
-                <td class="p-4 font-extrabold text-amber-600">
+                <td class="p-4 font-extrabold text-amber-600 font-mono tabular-nums">
                     Rp{{ number_format($order->total_amount, 0, ',', '.') }}
                 </td>
                 <td class="p-4">
                     @if($order->status == 'pending_payment')
                         <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-800">Menunggu Bayar</span>
                     @elseif($order->status == 'waiting_verification')
-                        <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-800 animate-pulse">Cek Bukti Bayar</span>
+                        <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-900">Perlu verifikasi</span>
                     @elseif($order->status == 'processing')
                         <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-800">Diproses Dapur</span>
                     @elseif($order->status == 'completed')

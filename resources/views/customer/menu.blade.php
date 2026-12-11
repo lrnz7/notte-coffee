@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Menu — NOTTE Coffee</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-notte.png') }}">
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css','resources/js/app.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet">
@@ -17,11 +17,11 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #080808; color: #e5e5e5; }
         .font-serif-title { font-family: 'Playfair Display', serif; }
-        .bg-notte-black { background-color: #080808; }
-        .bg-notte-card { background-color: #121212; }
-        .border-notte-gold { border-color: #c5a880; }
-        .text-notte-gold { color: #c5a880; }
-        .bg-notte-gold { background-color: #c5a880; }
+
+
+
+
+
         #leaflet-map { height: 220px; width: 100%; border-radius: 0.75rem; z-index: 10; }
     </style>
 </head>
@@ -31,17 +31,17 @@
     @auth
         @if(Auth::user()->role === 'customer' && !Auth::user()->has_claimed_welcome_discount)
         <div id="welcome-discount-banner" class="bg-notte-gold text-black text-center py-2 px-4 text-[10px] md:text-xs font-bold uppercase tracking-widest relative z-[60] flex justify-between items-center">
-            <span class="mx-auto">✦ Selamat Datang {{ Auth::user()->name }}! Diskon 50% otomatis terpasang saat checkout ✦</span>
+            <span class="mx-auto">Selamat Datang {{ Auth::user()->name }}! Diskon 50% otomatis terpasang saat checkout</span>
             <button onclick="document.getElementById('welcome-discount-banner').remove()" class="text-black font-bold text-sm hover:opacity-75">✕</button>
         </div>
         @endif
     @endauth
 
     <!-- FLOATING LIVE TRACKER -->
-    <div id="live-tracker-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-[#121212]/95 backdrop-blur-md border border-[#c5a880]/60 p-3.5 sm:p-4 rounded-xl shadow-2xl flex items-center justify-between gap-3 transition-all duration-300">
+    <div id="live-tracker-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-[#121212]/95 backdrop-blur-md border border-[#c5a880]/60 p-3.5 sm:p-4 rounded-xl shadow-sm flex items-center justify-between gap-3 transition-all duration-300">
         <div class="flex items-center gap-3 min-w-0">
             <span class="relative flex h-3 w-3 shrink-0">
-              <span id="tracker-ping-dot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#c5a880] opacity-75"></span>
+              <span id="tracker-ping-dot" class=" absolute inline-flex h-full w-full rounded-full bg-[#c5a880] opacity-75"></span>
               <span id="tracker-solid-dot" class="relative inline-flex rounded-full h-3 w-3 bg-[#c5a880]"></span>
             </span>
             <div class="truncate">
@@ -109,7 +109,7 @@
                         </a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" class="bg-neutral-800 hover:bg-neutral-700 text-gray-200 font-bold text-[11px] px-5 py-2 rounded-full transition uppercase tracking-widest">
+                    <a href="{{ route('login',['redirect_to'=>'menu']) }}" class="bg-neutral-800 hover:bg-neutral-700 text-gray-200 font-bold text-[11px] px-5 py-2 rounded-full transition uppercase tracking-widest">
                         Login
                     </a>
                 @endauth
@@ -128,12 +128,9 @@
         </div>
 
         <div class="flex justify-center items-center gap-3 mb-12 flex-wrap">
-            <button onclick="filterCategory('all')" class="category-btn text-xs font-bold px-6 py-2.5 rounded-md bg-notte-gold text-black uppercase tracking-wider">Semua Menu</button>
-            <button onclick="filterCategory('Coffee')" class="category-btn text-xs font-bold px-6 py-2.5 rounded-md border border-neutral-800 text-gray-400 hover:text-notte-gold uppercase tracking-wider">Coffee</button>
-            <button onclick="filterCategory('1 Liter')" class="category-btn text-xs font-bold px-6 py-2.5 rounded-md border border-neutral-800 text-gray-400 hover:text-notte-gold uppercase tracking-wider">1 Liter</button>
-            <button onclick="filterCategory('Non-Coffee')" class="category-btn text-xs font-bold px-6 py-2.5 rounded-md border border-neutral-800 text-gray-400 hover:text-notte-gold uppercase tracking-wider">Food</button>
-            <button onclick="filterCategory('Food')" class="category-btn text-xs font-bold px-6 py-2.5 rounded-md border border-neutral-800 text-gray-400 hover:text-notte-gold uppercase tracking-wider">Food</button>
-            <button onclick="filterCategory('Dessert')" class="category-btn text-xs font-bold px-6 py-2.5 rounded-md border border-neutral-800 text-gray-400 hover:text-notte-gold uppercase tracking-wider">Dessert</button>
+            @foreach(collect(['all'=>'Semua Menu'])->union($menus->pluck('category','category')) as $value=>$label)
+            <button data-category="{{ $value }}" onclick="filterCategory(this.dataset.category,this)" class="category-btn text-xs font-bold px-6 py-3 border rounded-md">{{ $label }}</button>
+            @endforeach
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -150,11 +147,11 @@
                         <p class="text-xs text-gray-400 mb-6 line-clamp-2">{{ $menu->description }}</p>
                     </div>
                     <div class="pt-4 border-t border-neutral-800/80 flex justify-between items-center mt-auto">
-                        <span class="font-serif-title text-xl text-gray-200">Rp{{ number_format($menu->selling_price, 0, ',', '.') }}</span>
+                        <span class="font-mono tabular-nums text-xl text-gray-200 font-mono tabular-nums">Rp{{ number_format($menu->selling_price, 0, ',', '.') }}</span>
                         @if(in_array($menu->category, ['1 Liter', 'Food', 'Dessert']))
-                            <button onclick="addDirectToCart({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{$menu->selling_price }})" class="text-xs font-bold bg-notte-gold/10 text-notte-gold border border-notte-gold px-5 py-2.5 rounded-md uppercase">Tambahkan</button>
+                            <button data-menu="{{ $menu->id }}" onclick="addDirectToCart(Number(this.dataset.menu),catalog[this.dataset.menu].name,Number(catalog[this.dataset.menu].selling_price))" class="text-xs font-bold bg-notte-gold/10 text-notte-gold border border-notte-gold px-5 py-2.5 rounded-md uppercase">Tambahkan</button>
                         @else
-                            <button onclick="openModifierModal({{ $menu->id }}, '{{ addslashes($menu->name) }}', {{$menu->selling_price }})" class="text-xs font-bold border border-neutral-700 text-gray-300 hover:text-notte-gold px-5 py-2.5 rounded-md uppercase">Pilih Varian</button>
+                            <button data-menu="{{ $menu->id }}" onclick="openModifierModal(Number(this.dataset.menu),catalog[this.dataset.menu].name,Number(catalog[this.dataset.menu].selling_price))" class="text-xs font-bold border border-neutral-700 text-gray-300 hover:text-notte-gold px-5 py-2.5 rounded-md uppercase">Pilih Varian</button>
                         @endif
                     </div>
                 </div>
@@ -198,7 +195,7 @@
                 </div>
             </div>
             <div class="border-t border-neutral-800 pt-6 flex justify-between items-center">
-                <span id="modal-menu-price" class="font-serif-title text-xl text-notte-gold">Rp0</span>
+                <span id="modal-menu-price" class="font-mono tabular-nums text-xl text-notte-gold">Rp0</span>
                 <button type="button" onclick="confirmAddToCart()" class="bg-notte-gold text-black font-extrabold text-xs uppercase px-6 py-3.5 rounded-md">Masukkan Keranjang</button>
             </div>
         </div>
@@ -216,6 +213,13 @@
                 <!-- ONSUBMIT DITAMBAH DI SINI -->
                 <form id="checkout-form" action="{{ route('customer.checkout') }}" method="POST" onsubmit="return disableSubmitButton()">
                     @csrf
+                    <input type="hidden" name="checkout_key" value="{{ old('checkout_key', (string) Str::uuid()) }}">
+                    @foreach(['latitude','longitude'] as $coord)
+                    <input type="hidden" id="{{ $coord }}" name="{{ $coord }}" value="{{ old($coord) }}">
+                    @endforeach
+                    @foreach($errors->keys() as $field)
+                        @error($field)<p role="alert">{{ $message }}</p>@enderror
+                    @endforeach
                     <div id="cart-items-container" class="space-y-4 mb-6">
                         <p class="text-xs text-gray-500 text-center py-8 font-mono">Keranjang belanjaan masih kosong.</p>
                     </div>
@@ -223,11 +227,11 @@
                     <div class="space-y-4 border-t border-neutral-800 pt-6">
                         <h3 class="text-xs font-bold uppercase tracking-widest text-notte-gold">Informasi Pemesan</h3>
                         <div>
-                            <input type="text" name="customer_name" value="{{ Auth::check() ? Auth::user()->name : '' }}" required placeholder="Nama Lengkap" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
-                            <input type="text" name="customer_phone" value="{{ Auth::check() ? Auth::user()->phone : '' }}" required placeholder="Nomor WhatsApp" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
-                            <select name="order_type" id="order_type" onchange="toggleAddress()" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none">
+                            <label for="buyer-name">Nama pemesan</label><input id="buyer-name" type="text" name="customer_name" value="{{ old('customer_name',auth('web')->user()?->name) }}" required placeholder="Nama Lengkap" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
+                            <label for="buyer-phone">WhatsApp</label><input id="buyer-phone" type="text" name="customer_phone" value="{{ old('customer_phone',auth('web')->user()?->phone) }}" required placeholder="Nomor WhatsApp" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none mb-2">
+                            <label for="order_type">Cara menerima pesanan</label><select name="order_type" id="order_type" onchange="toggleAddress()" class="w-full bg-notte-black border border-neutral-800 p-3 rounded-lg text-xs text-gray-200 outline-none">
                                 <option value="delivery">Delivery (Anter ke Alamat)</option>
-                                <option value="pickup">Pickup (Ambil di Outlet)</option>
+                                <option value="pickup" @selected(old('order_type') === 'pickup')>Pickup (Ambil di Outlet)</option>
                             </select>
                         </div>
 
@@ -237,8 +241,8 @@
                             <!-- Header Peta & Tombol GPS -->
                             <div class="flex justify-between items-center mb-1">
                                 <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-wider">Lokasi Pengiriman (Max 3 KM)</label>
-                                <button type="button" onclick="getCurrentLocation()" class="text-[9px] bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-notte-gold px-2 py-1 rounded flex items-center gap-1 transition uppercase tracking-widest">
-                                    📍 Deteksi GPS
+                                <button data-gps type="button" onclick="getCurrentLocation()" class="text-[9px] bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-notte-gold px-2 py-1 rounded flex items-center gap-1 transition uppercase tracking-widest">
+                                    Gunakan lokasi saya
                                 </button>
                             </div>
                             
@@ -247,7 +251,7 @@
                             
                             <!-- Textarea Alamat (Bisa diketik, bisa auto-fill) -->
                             <div class="relative">
-                                <textarea name="shipping_address" id="shipping_address" rows="2" placeholder="Geser pin di peta, klik Deteksi GPS, atau ketik alamat lu..." oninput="handleAddressInput()" class="w-full bg-notte-black border border-neutral-700 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">{{ Auth::check() ? Auth::user()->address : '' }}</textarea>
+                                <label for="shipping_address">Alamat pengiriman</label><textarea name="shipping_address" id="shipping_address" rows="2" placeholder="Geser pin di peta, klik Deteksi GPS, atau ketik alamat lu..." oninput="handleAddressInput()" class="w-full bg-notte-black border border-neutral-700 p-3 rounded-lg text-xs text-gray-200 focus:border-notte-gold outline-none">{{ old('shipping_address',auth('web')->user()?->address) }}</textarea>
                                 
                                 <!-- DROPDOWN SUGGESTION ALAMAT -->
                                 <div id="address-suggestions" class="hidden absolute left-0 right-0 top-[100%] mt-1 bg-[#1a1a1a] border border-neutral-700 rounded-md shadow-sm z-50 max-h-48 overflow-y-auto divide-y divide-neutral-800"></div>
@@ -264,9 +268,11 @@
             </div>
 
             <div class="border-t border-neutral-800 pt-6 mt-6 space-y-3">
+                <p>Subtotal <output id="subtotal" class="font-mono tabular-nums">Rp0</output></p>
+                <p>Estimasi diskon <output id="discount" class="font-mono tabular-nums">Rp0</output></p>
                 <div class="flex justify-between items-center">
-                    <span class="text-xs text-gray-400 uppercase tracking-wider">Total Pembayaran</span>
-                    <span id="cart-total" class="font-serif-title text-2xl text-notte-gold">Rp0</span>
+                    <span class="text-xs text-gray-400 uppercase tracking-wider">Total bayar</span>
+                    <span id="cart-total" class="font-mono tabular-nums text-2xl text-notte-gold">Rp0</span>
                 </div>
 
                 <div id="checkout-action-container">
@@ -290,7 +296,7 @@
         <div class="bg-notte-card border border-notte-gold/60 w-full max-w-sm p-6 rounded-lg shadow-sm space-y-4 text-center">
             <div>
                 <span class="text-[10px] font-mono uppercase tracking-widest text-notte-gold block mb-1">Pemberitahuan ShopeeFood</span>
-                <h3 class="font-serif-title text-xl font-bold text-gray-100">Khusus Aplikasi HP</h3>
+                <h3 class="font-mono tabular-nums text-xl font-bold text-gray-100">Khusus Aplikasi HP</h3>
             </div>
             <p class="text-xs text-gray-400 leading-relaxed">
                 Layanan ShopeeFood cuma bisa dipesan lewat aplikasi Shopee di HP kamu!
@@ -315,16 +321,17 @@
 
     <script>
         const isAuthenticated = {{ Auth::check() ? 'true' : 'false' }};
-        const loginUrl = "{{ route('login', ['message' => 'login_required', 'redirect' => 'menu']) }}";
+        const loginUrl = "{{ route('login', ['message' => 'login_required', 'redirect_to' => 'menu']) }}";
 
         let cart = {};
+        let rowId = 0;
         let activeItem = null;
         let selectedIce = 'Normal Ice';
         let selectedSugar = 'Normal Sugar';
 
         // KOORDINAT FIX NOTTE JATIMURNI
-        const NOTTE_LAT = -6.31971;
-        const NOTTE_LNG = 106.92484;
+        const NOTTE_LAT = @js(config('notte.latitude'));
+        const NOTTE_LNG = @js(config('notte.longitude'));
         let map, userMarker, outletMarker;
         let debounceTimer;
 
@@ -340,7 +347,7 @@
 
             // Matiin tombol biar gak bisa diklik 2x
             btn.disabled = true;
-            btn.innerHTML = 'MEMPROSES... ⏳';
+            btn.innerHTML = 'MEMPROSES...';
             btn.classList.add('opacity-50', 'cursor-not-allowed');
             btn.classList.remove('hover:bg-amber-600');
             
@@ -382,6 +389,7 @@
             drawer.classList.toggle('hidden');
             if (!drawer.classList.contains('hidden')) {
                 setTimeout(() => {
+                    if (typeof L === 'undefined' || document.getElementById('order_type').value === 'pickup') return;
                     initMap();
                     const currentAddress = document.getElementById('shipping_address').value.trim();
                     if(currentAddress) searchLocationNominatim(currentAddress, false);
@@ -445,6 +453,8 @@
             const group = L.featureGroup([outletMarker, userMarker]);
             map.fitBounds(group.getBounds().pad(0.3));
 
+            document.getElementById("latitude").value = lat;
+            document.getElementById("longitude").value = lng;
             const distance = getHaversineDistance(NOTTE_LAT, NOTTE_LNG, lat, lng);
             const distanceFormatted = distance.toFixed(1);
 
@@ -467,6 +477,8 @@
 
         // FUNGSI KETIK ALAMAT (AUTOCOMPLETE)
         function handleAddressInput() {
+            document.getElementById("latitude").value = "";
+            document.getElementById("longitude").value = "";
             clearTimeout(debounceTimer);
             const query = document.getElementById('shipping_address').value.trim();
             const suggestionsBox = document.getElementById('address-suggestions');
@@ -528,14 +540,14 @@
         }
 
         // FILTER KATEGORI MENU
-        function filterCategory(category) {
+        function filterCategory(category,button) {
             const cards = document.querySelectorAll('.menu-card');
             const btns = document.querySelectorAll('.category-btn');
 
             btns.forEach(btn => {
                 btn.className = "category-btn text-xs font-bold px-6 py-2.5 rounded-full transition uppercase tracking-wider border border-neutral-800 text-gray-400 hover:border-notte-gold hover:text-notte-gold";
             });
-            event.target.className = "category-btn text-xs font-bold px-6 py-2.5 rounded-full transition uppercase tracking-wider bg-notte-gold text-black";
+            button.className = "category-btn text-xs font-bold px-6 py-2.5 rounded-full transition uppercase tracking-wider bg-notte-gold text-black";
 
             cards.forEach(card => {
                 const cardCat = card.getAttribute('data-category');
@@ -595,7 +607,7 @@
             const customNote = document.getElementById('modal-custom-note').value.trim();
             let noteCombined = `${selectedIce}, ${selectedSugar}`;
             if (customNote) noteCombined += ` (${customNote})`;
-            const cartKey = `${activeItem.id}_${selectedIce}_${selectedSugar}_${customNote}`;
+            const cartKey = Object.keys(cart).find(key => cart[key].menu_id === activeItem.id && cart[key].note === noteCombined) || 'row-' + (++rowId);
 
             if (cart[cartKey]) cart[cartKey].quantity += 1;
             else cart[cartKey] = { menu_id: activeItem.id, name: activeItem.name, price: activeItem.price, quantity: 1, note: noteCombined };
@@ -628,169 +640,81 @@
 
         function renderCart() {
             const container = document.getElementById('cart-items-container');
-            let html = '', total = 0, totalCount = 0;
-
-            if (Object.keys(cart).length === 0) {
-                container.innerHTML = '<p class="text-xs text-gray-500 text-center py-8 font-mono">Keranjang belanjaan masih kosong.</p>';
-                document.getElementById('cart-total').innerText = 'Rp0';
-                document.getElementById('cart-count').innerText = '0';
-                return;
-            }
-
-            for (let key in cart) {
-                let item = cart[key];
-                total += item.price * item.quantity; totalCount += item.quantity;
-                html += `
-                    <div class="flex justify-between items-center border-b border-neutral-800 pb-3">
-                        <div class="flex-1 pr-2">
-                            <p class="font-serif-title text-sm text-gray-200">${item.name}</p>
-                            <p class="text-[11px] text-notte-gold">${item.note}</p>
-                            <p class="text-[11px] text-gray-400 font-mono">Rp${item.price.toLocaleString('id-ID')} x ${item.quantity}</p>
-                            <input type="hidden" name="cart[${key}][menu_id]" value="${item.menu_id}">
-                            <input type="hidden" name="cart[${key}][quantity]" value="${item.quantity}">
-                            <input type="hidden" name="cart[${key}][note]" value="${item.note}">
-                        </div>
-                        <div class="flex items-center space-x-2 border border-neutral-800 rounded-lg px-2 py-1 bg-notte-black">
-                            <button type="button" onclick="changeQty('${key}', -1)" class="text-xs text-gray-400 hover:text-white">-</button>
-                            <span class="text-xs text-gray-200 font-bold px-1">${item.quantity}</span>
-                            <button type="button" onclick="changeQty('${key}', 1)" class="text-xs text-gray-400 hover:text-white">+</button>
-                        </div>
-                    </div>`;
-            }
-            container.innerHTML = html;
-            document.getElementById('cart-total').innerText = 'Rp' + total.toLocaleString('id-ID');
-            document.getElementById('cart-count').innerText = totalCount;
-        }
-
-        // Live Polling Status Pesanan Aktif
-        let activeInvoice = "{{ session('active_invoice') }}" || localStorage.getItem('active_invoice');
-        if ("{{ session('active_invoice') }}") {
-            localStorage.setItem('active_invoice', "{{ session('active_invoice') }}");
-        }
-
-        let pollingInterval = null;
-        let lastKnownStatus = activeInvoice ? localStorage.getItem('status_' + activeInvoice) : null;
-
-        function initLiveTracker() {
-            if (!activeInvoice) return;
-            if (localStorage.getItem('closed_tracker_' + activeInvoice) === 'true') return;
-
-            const bar = document.getElementById('live-tracker-bar');
-            if (bar) {
-                bar.classList.remove('hidden');
-                document.getElementById('live-invoice-label').innerText = 'Pesanan Aktif: ' + activeInvoice;
-                document.getElementById('live-tracker-link').href = '/order/' + activeInvoice;
-            }
-
-            checkLiveStatus();
-            if (!pollingInterval) {
-                pollingInterval = setInterval(checkLiveStatus, 4000);
-            }
-        }
-
-        function closeTracker() {
-            if (activeInvoice) {
-                localStorage.setItem('closed_tracker_' + activeInvoice, 'true');
-            }
-            const bar = document.getElementById('live-tracker-bar');
-            if (bar) bar.classList.add('hidden');
-            if (pollingInterval) clearInterval(pollingInterval);
-        }
-
-        function checkLiveStatus() {
-            if (!activeInvoice) return;
-            if (localStorage.getItem('closed_tracker_' + activeInvoice) === 'true') return;
-
-            fetch('/order/' + activeInvoice, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(res => {
-                if (!res.ok) throw new Error('Order not found');
-                return res.text();
-            })
-            .then(html => {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                const statusData = doc.getElementById('order-status-data');
-                
-                if (statusData) {
-                    const status = statusData.getAttribute('data-status');
-                    const bar = document.getElementById('live-tracker-bar');
-                    const textEl = document.getElementById('live-status-text');
-                    const pingDot = document.getElementById('tracker-ping-dot');
-                    const solidDot = document.getElementById('tracker-solid-dot');
-
-                    if (!bar) return;
-
-                    localStorage.setItem('status_' + activeInvoice, status);
-
-                    if (status === 'completed') {
-                        textEl.innerText = "Pesanan Selesai! Silakan ambil pesanan kamu.";
-                        // FIX: Stable fixed positioning — no animate-bounce, no oversized shadow
-                        bar.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-[#062412]/95 backdrop-blur-md border border-emerald-500 p-3.5 sm:p-4 rounded-xl shadow-lg flex items-center justify-between gap-3 transition-all duration-500";
-                        if (pingDot && solidDot) {
-                            pingDot.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75";
-                            solidDot.className = "relative inline-flex rounded-full h-3 w-3 bg-emerald-500";
-                        }
-                        if (lastKnownStatus !== 'completed') {
-                            // Web Audio API chime — primary alert for mobile browsers
-                            try {
-                                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                                const playTone = (freq, startAt, duration, gain = 0.4) => {
-                                    const osc = ctx.createOscillator();
-                                    const gainNode = ctx.createGain();
-                                    osc.connect(gainNode);
-                                    gainNode.connect(ctx.destination);
-                                    osc.type = 'sine';
-                                    osc.frequency.setValueAtTime(freq, ctx.currentTime + startAt);
-                                    gainNode.gain.setValueAtTime(gain, ctx.currentTime + startAt);
-                                    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + startAt + duration);
-                                    osc.start(ctx.currentTime + startAt);
-                                    osc.stop(ctx.currentTime + startAt + duration);
-                                };
-                                playTone(880, 0.0,  0.18); // A5 — first ding
-                                playTone(1046, 0.2, 0.25); // C6 — second ding (higher)
-                                playTone(1318, 0.45, 0.35); // E6 — final bright note
-                            } catch (e) { /* AudioContext not available — silent fallback */ }
-                            // Vibration as secondary fallback
-                            if ("vibrate" in navigator) {
-                                navigator.vibrate([500, 200, 200, 100, 200, 100, 200]);
-                            }
-                        }
-                        lastKnownStatus = 'completed';
-                        clearInterval(pollingInterval);
-                    } else if (status === 'processing') {
-                        textEl.innerText = "Pesanan kamu sedang diracik oleh Barista";
-                        bar.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-[#121212]/95 backdrop-blur-md border border-blue-500/60 p-3.5 sm:p-4 rounded-xl shadow-lg flex items-center justify-between gap-3";
-                        if (pingDot && solidDot) {
-                            pingDot.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75";
-                            solidDot.className = "relative inline-flex rounded-full h-3 w-3 bg-blue-500";
-                        }
-                        lastKnownStatus = 'processing';
-                    } else if (status === 'cancelled') {
-                        textEl.innerText = "Pesanan Dibatalkan oleh admin/staff.";
-                        bar.className = "fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-rose-950/95 backdrop-blur-md border border-rose-600 p-3.5 sm:p-4 rounded-xl shadow-lg flex items-center justify-between gap-3";
-                        if (pingDot && solidDot) {
-                            pingDot.className = "animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75";
-                            solidDot.className = "relative inline-flex rounded-full h-3 w-3 bg-rose-500";
-                        }
-                        lastKnownStatus = 'cancelled';
-                        clearInterval(pollingInterval);
-                    } else if (status === 'waiting_verification') {
-                        textEl.innerText = "Menunggu kasir memverifikasi pembayaran kamu.";
-                        lastKnownStatus = 'waiting_verification';
-                    } else {
-                        textEl.innerText = "Menunggu pembayaran QRIS.";
-                        lastKnownStatus = status;
-                    }
+            container.replaceChildren();
+            let total = 0, count = 0;
+            for (const [key,item] of Object.entries(cart)) {
+                total += item.price * item.quantity;
+                count += item.quantity;
+                const row = document.createElement('div');
+                row.className = 'border-b py-2';
+                const title = document.createElement('p');
+                title.textContent = item.name;
+                const note = document.createElement('p');
+                note.textContent = item.note;
+                const amount = document.createElement('span');
+                amount.className = 'font-mono tabular-nums';
+                amount.textContent = item.quantity + ' × Rp' + item.price.toLocaleString('id-ID');
+                row.append(title,note,amount);
+                for (const [label,delta] of [['Kurangi',-1],['Tambah',1]]) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'ml-3 px-2 py-2 border rounded';
+                    button.textContent = label;
+                    button.addEventListener('click', () => changeQty(key,delta));
+                    row.append(button);
                 }
-            })
-            .catch(err => {
-                console.log(err);
-            });
+                for (const field of ['menu_id','quantity','note']) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'cart['+key+']['+field+']';
+                    input.value = item[field];
+                    row.append(input);
+                }
+                container.append(row);
+            }
+            if (!count) container.textContent = 'Keranjang masih kosong.';
+            const discount = @js(auth('web')->check() && !auth('web')->user()->has_claimed_welcome_discount) ? total/2 : 0;
+            for (const [id,value] of [['subtotal',total],['discount',discount],['cart-total',total-discount]]) {
+                document.getElementById(id).textContent = 'Rp'+value.toLocaleString('id-ID');
+            }
+            document.getElementById('cart-count').textContent = count;
         }
+        const catalog = @js($menus->keyBy('id'));
+        for (const line of Object.values(@js(old('cart', [])) || {})) {
+            const menu = catalog[line?.menu_id];
+            const quantity = Number(line?.quantity);
+            if (menu?.is_active && Number.isInteger(quantity) && quantity > 0 && quantity <= 999) {
+                cart['row-'+(++rowId)] = {menu_id:menu.id,name:menu.name,price:Number(menu.selling_price),quantity,note:String(line.note || '')};
+            }
+        }
+        renderCart();
+        @if($errors->any()) toggleAddress(); toggleCart(); @endif
 
-        initLiveTracker();
+        const activeInvoice = @js(session('active_invoice'));
+        let trackerTimer;
+        function closeTracker() {
+            clearTimeout(trackerTimer);
+            sessionStorage.setItem('closed_tracker_'+activeInvoice,'1');
+            document.getElementById('live-tracker-bar').classList.add('hidden');
+        }
+        async function checkLiveStatus() {
+            if (!activeInvoice || sessionStorage.getItem('closed_tracker_'+activeInvoice)) return;
+            if (!document.hidden) {
+                try {
+                    const response = await fetch('/order/'+encodeURIComponent(activeInvoice)+'/status',{headers:{Accept:'application/json'}});
+                    if ([401,403,404].includes(response.status)) return;
+                    if (response.ok) {
+                        const {status,order_type} = await response.json();
+                        const labels = {pending_payment:'Menunggu pembayaran',waiting_verification:'Bukti sedang diperiksa',processing:'Pesanan sedang diracik',completed:order_type === 'pickup' ? 'Siap diambil':'Pesanan selesai',cancelled:'Pesanan dibatalkan'};
+                        document.getElementById('live-status-text').textContent = labels[status] || status;
+                        document.getElementById('live-tracker-bar').classList.remove('hidden');
+                        if (['completed','cancelled'].includes(status)) return;
+                    }
+                } catch { /* Poll again when the network returns. */ }
+            }
+            trackerTimer = setTimeout(checkLiveStatus,5000);
+        }
+        checkLiveStatus();
     </script>
 </body>
 </html>

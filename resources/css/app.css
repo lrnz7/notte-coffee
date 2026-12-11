@@ -9,3 +9,15 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+@theme {
+    --color-notte-black: #201b18;
+    --color-notte-card: #302a26;
+    --color-notte-gold: #dab477;
+    --color-cream: #faf6ed;
+    --color-roasted: #89521c;
+    --color-ready: #096248;
+}
+:focus-visible { outline: 3px solid #bf872e !important; outline-offset: 3px; }
+.font-mono, [data-money] { font-variant-numeric: tabular-nums; }
+[data-pos] button, [data-pos] select, [data-gps] { min-height: 44px; }

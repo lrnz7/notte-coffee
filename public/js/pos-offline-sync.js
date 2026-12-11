@@ -11,7 +11,7 @@ class PosOfflineEngine {
         this.isSyncing = false;
         this.isOnline = navigator.onLine;
 
-        this.init();
+        this.ready = this.init();
     }
 
     async init() {
@@ -57,7 +57,7 @@ class PosOfflineEngine {
             this.isOnline = true;
             console.log('🌐 [POS Engine] Network Restored (ONLINE). Auto-triggering Sync...');
             window.dispatchEvent(new CustomEvent('pos-network-change', { detail: { online: true } }));
-            this.syncOfflineOrders();
+            if (document.querySelector('meta[name=csrf-token]')) this.syncOfflineOrders();
         });
 
         window.addEventListener('offline', () => {
@@ -71,7 +71,8 @@ class PosOfflineEngine {
      * Cache active menus into IndexedDB
      */
     async cacheMenus(menus) {
-        if (!this.db || !menus || !Array.isArray(menus)) return;
+        await this.ready;
+        if (!menus || !Array.isArray(menus)) return;
 
         return new Promise((resolve, reject) => {
             const tx = this.db.transaction('menus_cache', 'readwrite');
@@ -79,7 +80,7 @@ class PosOfflineEngine {
 
             // Clear old cache then insert fresh
             store.clear();
-            menus.forEach(menu => store.put(menu));
+            menus.forEach(menu => store.put({id:menu.id,name:menu.name,selling_price:Number(menu.selling_price),category:menu.category}));
 
             tx.oncomplete = () => {
                 console.log(`📦 [POS Engine] Cached ${menus.length} menus into IndexedDB.`);
@@ -111,18 +112,8 @@ class PosOfflineEngine {
     async saveOfflineOrder(payload) {
         if (!this.db) await this.openDatabase();
 
-        const clientId = 'OFFLINE-POS-' + Date.now() + '-' + Math.floor(100 + Math.random() * 900);
-        const orderRecord = {
-            client_id: clientId,
-            customer_name: payload.customer_name,
-            order_source: payload.order_source || 'offline_pos',
-            payment_method: payload.payment_method || 'Cash',
-            items: payload.items,
-            total_amount: payload.total_amount || 0,
-            status: 'pending_sync',
-            timestamp: new Date().toISOString()
-        };
-
+        const clientId = payload.client_id;
+        const orderRecord = {...payload, status:'pending_sync'};
         return new Promise((resolve, reject) => {
             const tx = this.db.transaction('offline_orders', 'readwrite');
             const store = tx.objectStore('offline_orders');
@@ -133,22 +124,6 @@ class PosOfflineEngine {
                 resolve(orderRecord);
             };
             tx.onerror = (e) => reject(e.target.error);
-        });
-    }
-
-    /**
-     * Count pending offline orders
-     */
-    async getPendingOrdersCount() {
-        if (!this.db) await this.openDatabase();
-
-        return new Promise((resolve) => {
-            const tx = this.db.transaction('offline_orders', 'readonly');
-            const store = tx.objectStore('offline_orders');
-            const countReq = store.count();
-
-            countReq.onsuccess = () => resolve(countReq.result || 0);
-            countReq.onerror = () => resolve(0);
         });
     }
 
@@ -193,45 +168,32 @@ class PosOfflineEngine {
         this.isSyncing = true;
 
         try {
-            const pendingOrders = await this.getAllPendingOrders();
-            if (pendingOrders.length === 0) {
-                this.isSyncing = false;
-                return { synced: 0 };
+            const cashier = Number(sessionStorage.getItem('pos-user'));
+            const pending = (await this.getAllPendingOrders()).filter(row => !row.cashier_id || row.cashier_id === cashier);
+            const token = csrfToken || document.querySelector('meta[name="csrf-token"]')?.content;
+            let synced = 0;
+            let error = null;
+            for (let start = 0; start < pending.length; start += 100) {
+                const batch = pending.slice(start,start+100);
+                const response = await fetch(syncUrl, {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json',Accept:'application/json','X-CSRF-TOKEN':token || ''},
+                    body: JSON.stringify({orders:batch})
+                });
+                if (!response.ok) throw new Error('Sinkronisasi tertunda. Periksa koneksi dan sesi kasir.');
+                const result = await response.json();
+                if (!Array.isArray(result.synced) || !Array.isArray(result.failed)) throw new Error('Konfirmasi server belum lengkap.');
+                const confirmed = result.synced.map(row => row.client_id);
+                await this.removeSyncedOrders(confirmed);
+                synced += confirmed.length;
+                for (const failure of result.failed) {
+                    const order = batch.find(row => row.client_id === failure.client_id);
+                    if (order) await this.saveOfflineOrder({...order,conflict:failure.error});
+                    error = failure.error;
+                }
             }
-
-            console.log(`🔄 [POS Engine] Syncing ${pendingOrders.length} offline orders to server...`);
-
-            const token = csrfToken || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
-
-            const response = await fetch(syncUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': token || ''
-                },
-                body: JSON.stringify({ orders: pendingOrders })
-            });
-
-            const result = await response.json();
-
-            if (result.success && result.synced && result.synced.length > 0) {
-                const syncedClientIds = result.synced.map(item => item.client_id).filter(Boolean);
-                await this.removeSyncedOrders(syncedClientIds);
-
-                console.log(`✅ [POS Engine] Successfully synced ${syncedClientIds.length} orders.`);
-                
-                window.dispatchEvent(new CustomEvent('pos-sync-complete', {
-                    detail: {
-                        count: syncedClientIds.length,
-                        synced: result.synced
-                    }
-                }));
-
-                return { synced: syncedClientIds.length, result };
-            }
-
-            return { synced: 0, error: result.message };
-
+            window.dispatchEvent(new CustomEvent('pos-sync-complete',{detail:{count:synced,error}}));
+            return {synced,error};
         } catch (error) {
             console.error('❌ [POS Engine] Offline Sync failed:', error);
             return { synced: 0, error: error.message };

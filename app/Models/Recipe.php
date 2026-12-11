@@ -30,12 +30,12 @@ class Recipe extends Model
     // Dipakai oleh Controller & Hitung HPP
     public function material()
     {
-        return $this->belongsTo(Material::class, 'ingredient_id');
+        return $this->belongsTo(Ingredient::class, 'ingredient_id');
     }
 
     // ALIAS WAJIB BIAR VIEW BLADE LU GAK BLANK "Bahan Tidak Ditemukan"
     public function ingredient()
     {
-        return $this->belongsTo(Material::class, 'ingredient_id');
+        return $this->belongsTo(Ingredient::class, 'ingredient_id');
     }
 }

@@ -27,7 +27,7 @@ class Menu extends Model
     // Pakai belongsToMany biar sinkron sama MenuController, HANYA panggil kolom 'quantity'
     public function materials()
     {
-        return $this->belongsToMany(Material::class, 'recipes', 'menu_id', 'ingredient_id')
+        return $this->belongsToMany(Ingredient::class, 'recipes', 'menu_id', 'ingredient_id')
                     ->withPivot('quantity');
     }
 
@@ -37,9 +37,8 @@ class Menu extends Model
         $totalHpp = 0;
         foreach ($this->recipes as $recipe) {
             if ($recipe->material) {
-                // Pakai unit_price dari tabel materials
                 $qty = $recipe->quantity ?? 0;
-                $totalHpp += ($qty * $recipe->material->unit_price);
+                $totalHpp += ($qty * $recipe->material->cost_per_unit);
             }
         }
         

@@ -13,14 +13,14 @@ class MasterDataERPSeeder extends Seeder
 {
 public function run()
 {
-    DB::statement('SET FOREIGN_KEY_CHECKS=0'); // Diubah tanpa titik koma
+    if (!app()->environment(['local','testing']) || \App\Models\Order::exists()) {
+            throw new \RuntimeException('Seeder katalog hanya dapat dijalankan pada lingkungan pengembangan tanpa transaksi.');
+        }
+        Schema::withoutForeignKeyConstraints(function () {
     Recipe::truncate();
     Ingredient::truncate();
     Menu::truncate();
-    if (Schema::hasTable('materials')) {
-        DB::table('materials')->truncate();
-    }
-    DB::statement('SET FOREIGN_KEY_CHECKS=1'); // Diubah tanpa titik koma
+    });
     
     // ... sisa kodingan data ingredients & menu ...
 
@@ -69,17 +69,6 @@ public function run()
             $ingredients[$key] = $ing;
 
             // Disesuaikan persis dengan struktur tabel materials milik lu (tanpa kolom cost_per_unit & stock)
-            if (Schema::hasTable('materials')) {
-                DB::table('materials')->insert([
-                    'id'             => $ing->id,
-                    'name'           => $data['name'],
-                    'unit'           => $data['unit'],
-                    'unit_price'     => $data['cost'],
-                    'stock_quantity' => $data['stock'],
-                    'created_at'     => now(),
-                    'updated_at'     => now(),
-                ]);
-            }
         }
 
         // 2. MASTER MENU & RESEP FIKTIF REALISTIS

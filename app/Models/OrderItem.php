@@ -15,7 +15,7 @@ class OrderItem extends Model
         'quantity',
         'price_at_purchase',
         'cogs_at_purchase',
-        'note',
+        'note', 'ice_level', 'sugar_level',
     ];
 
     public function order()

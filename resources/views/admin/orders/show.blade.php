@@ -1,6 +1,11 @@
 @extends('layouts.admin')
 
 @section('content')
+@if(!$order->user_id && $order->guest_token && auth('admin')->user()?->role === 'admin')
+    <p class="border p-3">Setelah identitas pelanggan diverifikasi, salin
+        <a class="underline" href="{{ route('customer.order.track',['invoice'=>$order->invoice_number,'token'=>$order->guest_token]) }}">tautan privat pesanan tamu</a>.
+    </p>
+@endif
 <!-- HEADER & FORM UPDATE STATUS (Mobile-Optimized Responsive Flex) -->
 <div class="mb-6 flex flex-col md:flex-row md:justify-between md:items-center gap-4 bg-white md:bg-transparent p-4 md:p-0 rounded-lg border md:border-none border-gray-200 shadow-sm md:shadow-none">
     <div>
@@ -93,7 +98,7 @@
                     </div>
                     <p class="text-[10px] text-center text-gray-500 italic">Klik gambar untuk melihat resolusi penuh.</p>
 
-                    @if($order->status == 'waiting_verification' || $order->status == 'pending_payment')
+                    @if($order->status == 'waiting_verification')
                     <div class="flex flex-col sm:flex-row gap-3 pt-2">
                         <form action="{{ route('orders.updateStatus', $order->id) }}" method="POST" class="flex-1">
                             @csrf @method('PATCH')

@@ -58,7 +58,7 @@
             <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                 <span>Gross Revenue</span>
             </div>
-            <h3 class="text-2xl font-extrabold text-amber-600 mt-2">Rp{{ number_format($grossRevenue ?? $totalRevenue, 0, ',', '.') }}</h3>
+            <h3 class="text-2xl font-extrabold text-amber-600 mt-2 font-mono tabular-nums">Rp{{ number_format($grossRevenue ?? $totalRevenue, 0, ',', '.') }}</h3>
             <p class="text-xs text-gray-500 mt-1">Total Penjualan Sebelum HPP & Biaya</p>
         </div>
 
@@ -67,7 +67,7 @@
             <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                 <span>Gross Profit</span>
             </div>
-            <h3 class="text-2xl font-extrabold text-emerald-600 mt-2">Rp{{ number_format($grossProfit, 0, ',', '.') }}</h3>
+            <h3 class="text-2xl font-extrabold text-emerald-600 mt-2 font-mono tabular-nums">Rp{{ number_format($grossProfit, 0, ',', '.') }}</h3>
             <p class="text-xs text-gray-500 mt-1">
                 Omzet - HPP (Rp{{ number_format($totalHpp, 0, ',', '.') }})
             </p>
@@ -78,7 +78,7 @@
             <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                 <span>Pengeluaran (Opex)</span>
             </div>
-            <h3 class="text-2xl font-extrabold text-rose-600 mt-2">Rp{{ number_format($opex, 0, ',', '.') }}</h3>
+            <h3 class="text-2xl font-extrabold text-rose-600 mt-2 font-mono tabular-nums">Rp{{ number_format($opex, 0, ',', '.') }}</h3>
             <p class="text-xs text-gray-500 mt-1">Biaya Operasional (Non-Bahan Baku)</p>
         </div>
 
@@ -87,7 +87,7 @@
             <div class="flex items-center justify-between text-[11px] font-bold text-gray-400 uppercase tracking-wider">
                 <span>Net Profit</span>
             </div>
-            <h3 class="text-2xl font-extrabold {{ $netProfit >= 0 ? 'text-blue-600' : 'text-rose-700' }} mt-2">
+            <h3 class="text-2xl font-extrabold {{ $netProfit >= 0 ? 'text-blue-600' : 'text-rose-700' }} mt-2 font-mono tabular-nums">
                 Rp{{ number_format($netProfit, 0, ',', '.') }}
             </h3>
             <p class="text-xs text-gray-500 mt-1">Laba Kotor - Biaya Operasional</p>
@@ -96,20 +96,7 @@
         <!-- Card 5: Omnichannel Sales Breakdown -->
         <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-sm">
             <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mb-2">Penjualan</p>
-            <div class="space-y-1.5 text-xs">
-                <div class="flex justify-between items-center">
-                    <span class="font-medium text-gray-600">POS:</span>
-                    <span class="font-bold text-gray-800">Rp{{ number_format($omnichannelSplit->get('pos')->total_sales ?? 0, 0, ',', '.') }}</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="font-medium text-gray-600">Online:</span>
-                    <span class="font-bold text-gray-800">Rp{{ number_format($omnichannelSplit->get('online')->total_sales ?? 0, 0, ',', '.') }}</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span class="font-medium text-gray-600">TFEST:</span>
-                    <span class="font-bold text-gray-800">Rp{{ number_format($omnichannelSplit->get('tfest_2026')->total_sales ?? 0, 0, ',', '.') }}</span>
-                </div>
-            </div>
+            @include('admin.partials.channel_sales')
         </div>
     </div>
 

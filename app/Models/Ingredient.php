@@ -13,7 +13,7 @@ class Ingredient extends Model
         'name',
         'unit',
         'cost_per_unit',
-        'stock',
+        'stock', 'min_stock_alert',
     ];
 
     public function recipes()

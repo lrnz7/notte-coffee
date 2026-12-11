@@ -23,9 +23,13 @@ use App\Http\Controllers\Admin\CrmController;
 */
 Route::get('/', [CustomerController::class, 'index'])->name('home');
 Route::get('/menu', [CustomerController::class, 'menu'])->name('customer.menu');
+Route::middleware('auth:web')->group(function () {
 Route::post('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
 Route::get('/order/{invoice}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
 Route::post('/order/{invoice}/upload-proof', [CustomerController::class, 'uploadProof'])->name('customer.order.uploadProof');
+    Route::get('/order/{invoice}/status', [CustomerController::class, 'status'])->name('customer.order.status');
+    Route::get('/order/{invoice}/proof', [CustomerController::class, 'proof'])->name('customer.order.proof');
+});
 
 /* Halaman Statis */
 Route::get('/about', [PageController::class, 'about'])->name('pages.about');
@@ -72,8 +76,8 @@ Route::middleware(['auth:admin', 'role:admin,cashier'])->prefix('admin')->group(
     Route::get('/dashboard', [AdminController::class, 'index'])->name('admin.dashboard');
     
     // Master Data
-    Route::resource('materials', MaterialController::class);
-    Route::resource('menus', MenuController::class);
+    Route::resource('materials', MaterialController::class)->except('show')->middleware('role:admin');
+    Route::resource('menus', MenuController::class)->except('show')->middleware('role:admin');
 
     // POS Kasir Toko & KDS
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
@@ -91,10 +95,10 @@ Route::middleware(['auth:admin', 'role:admin,cashier'])->prefix('admin')->group(
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])->name('orders.updateStatus');
 
     // Keuangan & Arus Kas
-    Route::get('/cash-flows', [CashFlowController::class, 'index'])->name('cash_flows.index');
-    Route::post('/cash-flows', [CashFlowController::class, 'store'])->name('cash_flows.store');
+    Route::get('/cash-flows', [CashFlowController::class, 'index'])->middleware('role:admin')->name('cash_flows.index');
+    Route::post('/cash-flows', [CashFlowController::class, 'store'])->middleware('role:admin')->name('cash_flows.store');
 
     // Modul CRM (Manajemen Pelanggan)
-    Route::get('/customers', [CrmController::class, 'index'])->name('crm.index');
-    Route::get('/customers/{customer}', [CrmController::class, 'show'])->name('crm.show');
+    Route::get('/customers', [CrmController::class, 'index'])->middleware('role:admin')->name('crm.index');
+    Route::get('/customers/{customer}', [CrmController::class, 'show'])->middleware('role:admin')->name('crm.show');
 });

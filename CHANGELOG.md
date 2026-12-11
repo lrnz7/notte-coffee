@@ -4,6 +4,35 @@ Semua riwayat pengembangan, perbaikan *bug*, dan penambahan fitur aplikasi NOTTE
 
 ---
 
+## [2.2.0] - 2026-12-11
+
+### Pelanggan dan pembayaran
+
+- Checkout menggunakan invoice ULID, kunci percobaan, validasi menu aktif, radius pengiriman 3 km di server, dan klaim diskon atomik.
+- Akses struk, status dan bukti bayar memerlukan akun pemilik. Pesanan tamu lama menggunakan token privat setelah login. Riwayat menampilkan struk tanpa mengaktifkan pelacak.
+- Bukti disimpan di disk privat. Unggah hanya mengubah status satu kali. Instruksi kasir menggantikan QR eksternal.
+
+### Kasir, dapur dan persediaan
+
+- POS mencatat ID, kasir, shift, kanal, waktu penjualan dan harga sebelum pengiriman. Sinkronisasi mengenali retry dan mempertahankan konflik pada perangkat.
+- KDS dan admin memakai transisi yang sama. Stok, mutasi BOM dan jurnal disimpan dalam satu transaksi. Pembatalan membalikkan mutasi asal.
+- Resep memakai bahan kanonis di `ingredients`. Restock memakai WAC serta pemeriksaan saldo lama dan harga lama. Closing merangkum shift kasir yang aktif.
+- Terminal memiliki halaman offline lokal untuk tab shift yang telah dibuka. IndexedDB dan service worker memerlukan penyimpanan browser serta HTTPS atau localhost.
+
+### Pelaporan dan antarmuka
+
+- CRM menghitung LTV dari pesanan selesai dan memaginasi riwayat. Grafik penjualan dan pengeluaran memakai agregasi per periode.
+- Katalog, keranjang, struk, KDS dan panel sinkronisasi menggunakan status tekstual, label persisten, fokus keyboard dan angka tabular. Aset inti POS dibundel melalui Vite.
+
+### Migrasi dan operasi
+
+- Sebelum mengganti checkout produksi, cadangkan SQLite dan salin seluruh bukti lama dari `public/uploads/payment_proofs/` ke penyimpanan persisten `storage/app/private/payment_proofs/`. Cocokkan checksum, batasi akses direktori dan bersihkan salinan publik. Berkas lama masih dapat berada dalam riwayat Git.
+- Jalankan `php artisan migrate --force` dan bangun aset dengan `npm ci && npm run build`. Migrasi berhenti sebelum perubahan skema bila identitas bahan memerlukan rekonsiliasi. Simpan backup sebelum rollback karena snapshot baru dibutuhkan untuk audit.
+- Sinkronkan terminal lama sebelum pergantian rilis. Penjualan historis tanpa penanda shift dan antrean perangkat lama tanpa snapshot memerlukan pemeriksaan staf. Jangan menebak kasir, harga, atau takaran historis.
+- Akun contoh hanya dibuat di lingkungan lokal atau pengujian. Verifikasi kredensial staf yang sudah ada sebelum deployment.
+
+---
+
 ## 🚀 [0.0.1] - 22 September 2026
 *Peluncuran Pondasi Awal Sistem E-Commerce & Kasir*
 

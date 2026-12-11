@@ -38,7 +38,7 @@ class CashFlowController extends Controller
         // 2b. Opex
         $opexQuery = CashFlow::whereIn('type', ['expense', 'outflow'])
             ->where('category', '!=', 'Material Restock')
-            ->where('category', '!=', 'Belanja Bahan Baku');
+            ->whereNotIn('category', ['Belanja Bahan Baku','Refund']);
         $this->applyDateFilter($opexQuery, $dateFilter, 'created_at');
         $opex = $opexQuery->sum('amount');
 
@@ -47,7 +47,7 @@ class CashFlowController extends Controller
 
         // 2d. Omnichannel Breakdown
         $omnichannelSplit = (clone $effectiveOrders)
-            ->selectRaw('COALESCE(order_source, "pos") as channel, SUM(total_amount) as total_sales, COUNT(*) as order_count')
+            ->selectRaw('COALESCE(order_channel, order_source) as channel, SUM(total_amount) as total_sales, COUNT(*) as order_count')
             ->groupBy('channel')
             ->get()
             ->keyBy('channel');
