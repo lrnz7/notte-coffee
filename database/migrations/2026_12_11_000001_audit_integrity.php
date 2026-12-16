@@ -13,7 +13,12 @@ return new class extends Migration
         // A previous release read recipes against two ledgers. Ambiguous rows
         // require a human mapping before any schema or balance is changed.
         foreach (['materials', 'ingredients'] as $table) {
-            if (DB::table($table)->groupBy('name', 'unit')->havingRaw('COUNT(*) > 1')->exists()) {
+            // Select only the identity columns so ONLY_FULL_GROUP_BY accepts both checks.
+            if (DB::table($table)
+                ->select('name', 'unit')
+                ->groupBy('name', 'unit')
+                ->havingRaw('COUNT(*) > 1')
+                ->exists()) {
                 throw new RuntimeException('Identitas bahan ganda pada '.$table.'. Rekonsiliasi sebelum migrasi.');
             }
         }
