@@ -46,7 +46,7 @@
             </span>
             <div class="truncate">
                 <span id="live-invoice-label" class="text-[9px] font-mono uppercase tracking-widest text-gray-400 block truncate">Pesanan Aktif: {{ session('active_invoice', '') }}</span>
-                <p id="live-status-text" class="text-xs font-bold text-gray-200 truncate">Memuat status pesanan...</p>
+                <p role="status" id="live-status-text" class="text-xs font-bold text-gray-200 truncate">Memuat status pesanan...</p>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -137,7 +137,7 @@
             @forelse ($menus as $menu)
             <div class="menu-card bg-notte-card border border-neutral-800/80 group flex flex-col justify-between overflow-hidden rounded-lg hover:border-notte-gold/40 transition-all" data-category="{{ $menu->category }}">
                 <div class="aspect-[4/5] overflow-hidden relative bg-neutral-900">
-                    <img src="{{ $menu->image ?? 'https://images.unsplash.com/photo-1550461716-bf9173208941?q=80&w=600' }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
+                    <x-menu-image :menu="$menu" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90" loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-notte-card via-transparent to-transparent opacity-80"></div>
                 </div>
                 <div class="p-6 flex flex-col flex-grow justify-between">
@@ -690,31 +690,35 @@
         renderCart();
         @if($errors->any()) toggleAddress(); toggleCart(); @endif
 
-        const activeInvoice = @js(session('active_invoice'));
-        let trackerTimer;
-        function closeTracker() {
-            clearTimeout(trackerTimer);
-            sessionStorage.setItem('closed_tracker_'+activeInvoice,'1');
-            document.getElementById('live-tracker-bar').classList.add('hidden');
-        }
-        async function checkLiveStatus() {
-            if (!activeInvoice || sessionStorage.getItem('closed_tracker_'+activeInvoice)) return;
-            if (!document.hidden) {
-                try {
-                    const response = await fetch('/order/'+encodeURIComponent(activeInvoice)+'/status',{headers:{Accept:'application/json'}});
-                    if ([401,403,404].includes(response.status)) return;
-                    if (response.ok) {
-                        const {status,order_type} = await response.json();
-                        const labels = {pending_payment:'Menunggu pembayaran',waiting_verification:'Bukti sedang diperiksa',processing:'Pesanan sedang diracik',completed:order_type === 'pickup' ? 'Siap diambil':'Pesanan selesai',cancelled:'Pesanan dibatalkan'};
-                        document.getElementById('live-status-text').textContent = labels[status] || status;
-                        document.getElementById('live-tracker-bar').classList.remove('hidden');
-                        if (['completed','cancelled'].includes(status)) return;
-                    }
-                } catch { /* Poll again when the network returns. */ }
-            }
-            trackerTimer = setTimeout(checkLiveStatus,5000);
-        }
-        checkLiveStatus();
     </script>
+    @if(session('active_invoice') && !request()->boolean('from_history'))
+        @include('customer.order-polling')
+        <script>
+            const closedKey = 'closed_tracker_' + @js(session('active_invoice'));
+            const tracker = document.getElementById('live-tracker-bar');
+            let stopTracker;
+            function closeTracker() {
+                stopTracker?.();
+                tracker.classList.add('hidden');
+                try { sessionStorage.setItem(closedKey, '1'); } catch {}
+            }
+
+            let closed = false;
+            try { closed = sessionStorage.getItem(closedKey) === '1'; } catch {}
+            if (!closed) {
+                stopTracker = watchOrder(@js(route('customer.order.status', session('active_invoice'))), null, ({status, order_type}) => {
+                    const labels = {
+                        pending_payment: 'Menunggu pembayaran',
+                        waiting_verification: 'Bukti sedang diperiksa',
+                        processing: 'Pesanan sedang diracik',
+                        completed: order_type === 'pickup' ? 'Siap diambil' : 'Pesanan selesai',
+                        cancelled: 'Pesanan dibatalkan',
+                    };
+                    document.getElementById('live-status-text').textContent = labels[status] || status;
+                    tracker.classList.remove('hidden');
+                });
+            }
+        </script>
+    @endif
 </body>
 </html>

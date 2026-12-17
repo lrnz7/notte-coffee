@@ -174,40 +174,23 @@
             }
         }
         
-        @unless($history)
-        let lastStatus = @js($order->status);
-        const terminal = status => ['completed','cancelled'].includes(status);
-        let timer;
-        async function poll() {
-            if (document.hidden || terminal(lastStatus)) return;
-            try {
-                const response = await fetch(@js(route('customer.order.status',$order->invoice_number)), {headers:{Accept:'application/json'}});
-                if ([401,403,404].includes(response.status)) return;
-                if (response.ok) {
-                    const {status} = await response.json();
-                    if (status !== lastStatus) {
-                        lastStatus = status;
-                        if (status === 'completed') {
-                            const key = 'notte-ready-'+@js($order->invoice_number);
-                            if (!sessionStorage.getItem(key)) {
-                                sessionStorage.setItem(key,'1');
-                                navigator.vibrate?.(200);
-                            }
-                        }
-                        location.reload();
-                        return;
-                    }
-                }
-            } catch { /* A dropped connection is retried at the next interval. */ }
-            schedule();
-        }
-        function schedule() {
-            clearTimeout(timer);
-            if (!document.hidden && !terminal(lastStatus)) timer = setTimeout(poll,4000);
-        }
-        document.addEventListener('visibilitychange',schedule);
-        schedule();
-        @endunless
     </script>
+    @if(!$history && in_array($order->status, ['pending_payment', 'waiting_verification', 'processing'], true))
+        @include('customer.order-polling')
+        <script>
+            watchOrder(@js(route('customer.order.status', $order->invoice_number)), @js($order->status), ({status}, stop) => {
+                stop();
+                try {
+                    const key = 'notte-status-' + @js($order->invoice_number);
+                    const previous = sessionStorage.getItem(key);
+                    sessionStorage.setItem(key, status);
+                    if (status === 'completed' && previous !== status) navigator.vibrate?.(200);
+                } finally {
+                    // Nota tetap harus berubah saat browser memblokir penyimpanan sesi.
+                    window.location.reload();
+                }
+            });
+        </script>
+    @endif
 </body>
 </html>

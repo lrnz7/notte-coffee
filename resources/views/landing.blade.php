@@ -117,7 +117,7 @@
                 </div>
             </div>
             <div class="relative w-full h-[450px] rounded-2xl overflow-hidden border border-neutral-800 group bg-neutral-900">
-                <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80" 
+                <img src="{{ asset('images/menus/notte-signature-subuh.jpg') }}" onerror="this.onerror = () => this.hidden = true; this.src = '{{ asset('images/menus/placeholders/coffee.jpg') }}'"
                      alt="Notte Coffee Philosophy" 
                      class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-1000 opacity-80">
                 <div class="absolute inset-0 bg-gradient-to-t from-notte-black via-transparent to-transparent opacity-80"></div>
@@ -130,7 +130,7 @@
         <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
             
             <div class="order-2 md:order-1 relative w-full h-[500px] rounded-2xl overflow-hidden border border-neutral-800 group">
-                <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?q=80&w=800&auto=format&fit=crop" alt="Signature Coffee" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-1000">
+                <img src="{{ asset('images/menus/notte-signature-subuh.jpg') }}" onerror="this.onerror = () => this.hidden = true; this.src = '{{ asset('images/menus/placeholders/coffee.jpg') }}'" alt="Signature Coffee" class="w-full h-full object-cover object-center group-hover:scale-105 transition duration-1000">
                 <div class="absolute inset-0 bg-gradient-to-t from-notte-black via-transparent to-transparent opacity-90"></div>
                 <div class="absolute bottom-6 left-6 right-6">
                     <span class="text-[10px] font-mono tracking-widest text-notte-gold uppercase block mb-1">Signature Favorite</span>

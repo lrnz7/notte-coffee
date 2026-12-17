@@ -33,7 +33,8 @@ class PosController extends Controller
     {
         $userId = $request->user('admin')->id;
         $shift = DB::transaction(fn () => $this->activeShift($userId), 3);
-        $menus = Menu::where('is_active', true)->get(['id', 'name', 'category', 'image', 'selling_price']);
+        $menus = Menu::where('is_active', true)->get(['id', 'name', 'category', 'image', 'selling_price'])
+            ->append(['image_url', 'fallback_url']);
         $recentPosOrders = Order::where('shift_id', $shift->id)->latest()->limit(20)->get();
 
         return view('admin.pos.index', compact('menus', 'recentPosOrders', 'shift'));

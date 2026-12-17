@@ -62,6 +62,53 @@ class AuditRemediationTest extends TestCase
         $this->assertDatabaseHas('orders', ['total_amount' => 40000, 'discount_amount' => 0]);
     }
 
+    public function test_status_returns_latest_order_and_only_active_receipts_poll(): void
+    {
+        $this->actingAs($this->user(), 'web')->post('/checkout', $this->checkout($this->menu()));
+        $order = Order::firstOrFail();
+        $url = route('customer.order.track', $order->invoice_number);
+        $this->get(route('customer.menu'))->assertOk()->assertSee('watchOrder(');
+        $this->get($url.'?from_history=1')->assertOk()->assertDontSee('watchOrder(');
+
+        foreach (['pending_payment', 'waiting_verification', 'processing', 'completed', 'cancelled'] as $status) {
+            // Simulasikan penulisan terpisah dari kasir di antara dua permintaan pelanggan.
+            $this->travel(3)->seconds();
+            Order::whereKey($order->id)->update(['status' => $status]);
+            $this->getJson($url.'/status')->assertOk()->assertExactJson([
+                'status' => $status,
+                'order_type' => 'pickup',
+                'updated_at' => $order->refresh()->updated_at->toISOString(),
+            ]);
+            $page = $this->get($url)->assertOk();
+            if (in_array($status, ['completed', 'cancelled'])) {
+                $page->assertDontSee('watchOrder(');
+            } else {
+                $page->assertSee('setInterval(poll, 3000)');
+            }
+        }
+    }
+
+    public function test_seeded_menu_photos_and_category_fallbacks_are_local_jpegs(): void
+    {
+        $this->seed(\Database\Seeders\OfficialMenuSeeder::class);
+        $menus = Menu::all();
+        $this->assertCount(22, $menus);
+        $this->assertCount(22, $menus->pluck('image')->unique());
+        $this->assertCount(5, $menus->pluck('fallback_url')->unique());
+        foreach ($menus as $menu) {
+            $this->assertSame('/images/menus/'.Str::slug($menu->name).'.jpg', $menu->image);
+            $this->assertSame(asset($menu->image), $menu->image_url);
+            $fallback = 'images/menus/placeholders/'.Str::slug($menu->category).'.jpg';
+            $this->assertSame(asset($fallback), $menu->fallback_url);
+            foreach ([$menu->image, $fallback] as $path) {
+                $this->assertFileExists(public_path($path));
+                $this->assertSame(IMAGETYPE_JPEG, getimagesize(public_path($path))[2]);
+            }
+            $menu->image = '/images/menus/missing.jpg';
+            $this->assertSame($menu->fallback_url, $menu->image_url);
+        }
+    }
+
     public function test_invoice_owner_private_proof_and_history(): void
     {
         Storage::fake('local');

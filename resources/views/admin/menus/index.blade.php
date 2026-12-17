@@ -20,6 +20,7 @@
                     <span class="text-[10px] md:text-xs font-bold uppercase px-2 py-1 bg-amber-100 text-amber-800 rounded tracking-wider">
                         {{ $menu->category }}
                     </span>
+                    <x-menu-image :menu="$menu" class="w-16 h-16 object-cover rounded" loading="lazy" />
                     <h3 class="text-lg md:text-xl font-bold text-gray-900 mt-2 leading-tight">{{ $menu->name }}</h3>
                 </div>
                 <p class="text-base md:text-lg font-black text-amber-600 font-mono tabular-nums">

@@ -62,9 +62,7 @@
                 
                 <!-- Gambar Produk -->
                 <div class="aspect-[4/5] overflow-hidden border-b border-neutral-800 relative bg-neutral-900">
-                    <img src="{{ $menu->image ?? 'https://images.unsplash.com/photo-1550461716-bf9173208941?q=80&w=600&auto=format&fit=crop' }}" 
-                         alt="{{ $menu->name }}" 
-                         class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90">
+                    <x-menu-image :menu="$menu" class="w-full h-full object-cover group-hover:scale-105 transition duration-700 opacity-90" loading="lazy" />
                     <div class="absolute inset-0 bg-gradient-to-t from-notte-card via-transparent to-transparent opacity-80"></div>
                 </div>
 

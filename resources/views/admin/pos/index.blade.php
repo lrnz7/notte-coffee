@@ -111,7 +111,9 @@
                     <button type="button" @click="addToCart(menu)" class="border border-gray-200 rounded-lg p-2 hover:border-amber-500 active:scale-95 cursor-pointer transition flex flex-col justify-between bg-white shadow-sm">
                         <div>
                             <div class="aspect-square md:aspect-video w-full rounded bg-gray-100 overflow-hidden mb-1.5 relative">
-                                <img :src="menu.image || 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?q=80&w=400&auto=format&fit=crop'" :alt="menu.name" class="w-full h-full object-cover">
+                                <img :src="menu.image_url || '{{ asset('images/menus/placeholders/coffee.jpg') }}'"
+                                     :data-fallback="menu.fallback_url || '{{ asset('images/menus/placeholders/coffee.jpg') }}'"
+                                     onerror="if (this.src === this.dataset.fallback) { this.hidden = true } else { this.src = this.dataset.fallback }" :alt="menu.name" class="w-full h-full object-cover">
                                 <span class="absolute top-1 right-1 bg-black/80 text-amber-400 text-[8px] md:text-[10px] px-1 py-0.5 rounded uppercase font-bold" x-text="menu.category"></span>
                             </div>
                             <h4 class="font-bold text-[11px] md:text-sm text-gray-800 leading-tight line-clamp-2" x-text="menu.name"></h4>

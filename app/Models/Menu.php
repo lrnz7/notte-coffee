@@ -9,6 +9,31 @@ class Menu extends Model
 {
     use HasFactory;
 
+    public function getFallbackUrlAttribute(): string
+    {
+        $slug = match ($this->category) {
+            '1 Liter' => '1-liter',
+            'Non-Coffee' => 'non-coffee',
+            'Food' => 'food',
+            'Dessert' => 'dessert',
+            default => 'coffee',
+        };
+
+        return asset("images/menus/placeholders/{$slug}.jpg");
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        // Upload lama bisa menyimpan host Laragon. Hanya gunakan path lokal agar tetap valid saat host berubah.
+        $path = parse_url($this->image ?? '', PHP_URL_PATH);
+        if (is_string($path) && preg_match('~^/?(?:images|storage)/menus/[\w.-]+\.(?:jpe?g|png|webp)$~iD', $path)
+            && is_file(public_path(ltrim($path, '/')))) {
+            return asset(ltrim($path, '/'));
+        }
+
+        return $this->fallback_url;
+    }
+
     protected $fillable = [
         'name',
         'category',

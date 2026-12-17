@@ -126,7 +126,11 @@ class CustomerController extends Controller
     {
         $order = $this->ownedOrder($request, $invoice);
 
-        return response()->json(['status' => $order->status, 'order_type' => $order->order_type])->header('Cache-Control', 'no-store');
+        return response()->json([
+            'status' => $order->status,
+            'order_type' => $order->order_type,
+            'updated_at' => $order->updated_at?->toISOString(),
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     public function proof(Request $request, string $invoice)

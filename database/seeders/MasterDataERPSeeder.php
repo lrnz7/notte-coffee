@@ -72,7 +72,7 @@ public function run()
         }
 
         // 2. MASTER MENU & RESEP FIKTIF REALISTIS
-        $m1 = Menu::create(['name' => 'NOTTE Signature Subuh', 'category' => 'Coffee', 'selling_price' => 20000, 'description' => 'Smooth Palm Sugar Latte. Signature Blend.', 'image' => 'https://images.unsplash.com/photo-1559525839-b184a4d698c7?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $m1 = Menu::create(['name' => 'NOTTE Signature Subuh', 'category' => 'Coffee', 'selling_price' => 20000, 'description' => 'Smooth Palm Sugar Latte. Signature Blend.', 'image' => '/images/menus/notte-signature-subuh.jpg', 'is_active' => true]);
         $this->addRecipe($m1->id, [
             ['ing' => $ingredients['beans'], 'qty' => 15],       
             ['ing' => $ingredients['milk_base'], 'qty' => 120],   
@@ -81,7 +81,7 @@ public function run()
             ['ing' => $ingredients['es_batu'], 'qty' => 100],     
         ]);
 
-        $m2 = Menu::create(['name' => 'Butterscotch Sea Salt', 'category' => 'Coffee', 'selling_price' => 23000, 'description' => 'Sweet, buttery, creamy, with a touch of sea salt.', 'image' => 'https://images.unsplash.com/photo-1644558509491-b65fb5a383ce?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $m2 = Menu::create(['name' => 'Butterscotch Sea Salt', 'category' => 'Coffee', 'selling_price' => 23000, 'description' => 'Sweet, buttery, creamy, with a touch of sea salt.', 'image' => '/images/menus/butterscotch-sea-salt.jpg', 'is_active' => true]);
         $this->addRecipe($m2->id, [
             ['ing' => $ingredients['beans'], 'qty' => 15],
             ['ing' => $ingredients['milk_base'], 'qty' => 100],
@@ -91,7 +91,7 @@ public function run()
             ['ing' => $ingredients['es_batu'], 'qty' => 100],
         ]);
 
-        $m3 = Menu::create(['name' => 'Caramel Macchiato', 'category' => 'Coffee', 'selling_price' => 23000, 'description' => 'Rich espresso meets sweet caramel and velvety milk.', 'image' => 'https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $m3 = Menu::create(['name' => 'Caramel Macchiato', 'category' => 'Coffee', 'selling_price' => 23000, 'description' => 'Rich espresso meets sweet caramel and velvety milk.', 'image' => '/images/menus/caramel-macchiato.jpg', 'is_active' => true]);
         $this->addRecipe($m3->id, [
             ['ing' => $ingredients['beans'], 'qty' => 15],
             ['ing' => $ingredients['milk_base'], 'qty' => 120],
@@ -101,7 +101,7 @@ public function run()
             ['ing' => $ingredients['es_batu'], 'qty' => 100],
         ]);
 
-        $m4 = Menu::create(['name' => 'Mont Blanc', 'category' => 'Coffee', 'selling_price' => 23000, 'description' => 'Bold & Refreshing Orange Coffee with vanilla cream foam.', 'image' => 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $m4 = Menu::create(['name' => 'Mont Blanc', 'category' => 'Coffee', 'selling_price' => 23000, 'description' => 'Bold & Refreshing Orange Coffee with vanilla cream foam.', 'image' => '/images/menus/mont-blanc.jpg', 'is_active' => true]);
         $this->addRecipe($m4->id, [
             ['ing' => $ingredients['beans'], 'qty' => 15],
             ['ing' => $ingredients['orange_juice'], 'qty' => 30],
@@ -111,7 +111,7 @@ public function run()
             ['ing' => $ingredients['es_batu'], 'qty' => 100],
         ]);
 
-        $m5 = Menu::create(['name' => 'Iced Roasted Cappuccino', 'category' => 'Coffee', 'selling_price' => 20000, 'description' => 'Roasted espresso with cold silky milk.', 'image' => 'https://images.unsplash.com/photo-1557142046-c704a3adf364?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $m5 = Menu::create(['name' => 'Iced Roasted Cappuccino', 'category' => 'Coffee', 'selling_price' => 20000, 'description' => 'Roasted espresso with cold silky milk.', 'image' => '/images/menus/iced-roasted-cappuccino.jpg', 'is_active' => true]);
         $this->addRecipe($m5->id, [
             ['ing' => $ingredients['beans'], 'qty' => 15],
             ['ing' => $ingredients['milk_base'], 'qty' => 130],
@@ -120,7 +120,7 @@ public function run()
             ['ing' => $ingredients['es_batu'], 'qty' => 100],
         ]);
 
-        $m6 = Menu::create(['name' => 'Americano', 'category' => 'Coffee', 'selling_price' => 20000, 'description' => 'Pure, bold espresso with chilled filtered water.', 'image' => 'https://images.unsplash.com/photo-1550461716-bf9173208941?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $m6 = Menu::create(['name' => 'Americano', 'category' => 'Coffee', 'selling_price' => 20000, 'description' => 'Pure, bold espresso with chilled filtered water.', 'image' => '/images/menus/americano.jpg', 'is_active' => true]);
         $this->addRecipe($m6->id, [
             ['ing' => $ingredients['beans'], 'qty' => 15],
             ['ing' => $ingredients['air'], 'qty' => 120],
@@ -129,7 +129,7 @@ public function run()
         ]);
 
         // B. BOTTLED 1 LITER
-        $l1 = Menu::create(['name' => 'NOTTE Subuh 1L', 'category' => '1 Liter', 'selling_price' => 75000, 'description' => 'Bottled 1000ml Signature Palm Sugar Latte.', 'image' => 'https://images.unsplash.com/photo-1544787219-7f47ccb76574?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $l1 = Menu::create(['name' => 'NOTTE Subuh 1L', 'category' => '1 Liter', 'selling_price' => 75000, 'description' => 'Bottled 1000ml Signature Palm Sugar Latte.', 'image' => '/images/menus/notte-subuh-1l.jpg', 'is_active' => true]);
         $this->addRecipe($l1->id, [
             ['ing' => $ingredients['full_cream'], 'qty' => 600],
             ['ing' => $ingredients['beans'], 'qty' => 60],
@@ -137,7 +137,7 @@ public function run()
             ['ing' => $ingredients['botol_1l'], 'qty' => 1]
         ]);
 
-        $l2 = Menu::create(['name' => 'Butterscotch Sea Salt 1L', 'category' => '1 Liter', 'selling_price' => 85000, 'description' => 'Bottled 1000ml Butterscotch Sea Salt Latte.', 'image' => 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $l2 = Menu::create(['name' => 'Butterscotch Sea Salt 1L', 'category' => '1 Liter', 'selling_price' => 85000, 'description' => 'Bottled 1000ml Butterscotch Sea Salt Latte.', 'image' => '/images/menus/butterscotch-sea-salt-1l.jpg', 'is_active' => true]);
         $this->addRecipe($l2->id, [
             ['ing' => $ingredients['full_cream'], 'qty' => 600],
             ['ing' => $ingredients['beans'], 'qty' => 60],
@@ -145,7 +145,7 @@ public function run()
             ['ing' => $ingredients['botol_1l'], 'qty' => 1]
         ]);
 
-        $l3 = Menu::create(['name' => 'Caramel Macchiato 1L', 'category' => '1 Liter', 'selling_price' => 85000, 'description' => 'Bottled 1000ml Rich Caramel Macchiato.', 'image' => 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $l3 = Menu::create(['name' => 'Caramel Macchiato 1L', 'category' => '1 Liter', 'selling_price' => 85000, 'description' => 'Bottled 1000ml Rich Caramel Macchiato.', 'image' => '/images/menus/caramel-macchiato-1l.jpg', 'is_active' => true]);
         $this->addRecipe($l3->id, [
             ['ing' => $ingredients['full_cream'], 'qty' => 600],
             ['ing' => $ingredients['beans'], 'qty' => 60],
@@ -153,7 +153,7 @@ public function run()
             ['ing' => $ingredients['botol_1l'], 'qty' => 1]
         ]);
 
-        $l4 = Menu::create(['name' => 'Americano 1L', 'category' => '1 Liter', 'selling_price' => 65000, 'description' => 'Bottled 1000ml Cold Bold Black Coffee.', 'image' => 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $l4 = Menu::create(['name' => 'Americano 1L', 'category' => '1 Liter', 'selling_price' => 65000, 'description' => 'Bottled 1000ml Cold Bold Black Coffee.', 'image' => '/images/menus/americano-1l.jpg', 'is_active' => true]);
         $this->addRecipe($l4->id, [
             ['ing' => $ingredients['beans'], 'qty' => 70],
             ['ing' => $ingredients['air'], 'qty' => 800],
@@ -161,41 +161,41 @@ public function run()
         ]);
 
         // C. NON-COFFEE
-        $n1 = Menu::create(['name' => 'Thai Tea', 'category' => 'Non-Coffee', 'selling_price' => 15000, 'description' => 'Authentic Thai Tea with condensed milk.', 'image' => 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $n1 = Menu::create(['name' => 'Thai Tea', 'category' => 'Non-Coffee', 'selling_price' => 15000, 'description' => 'Authentic Thai Tea with condensed milk.', 'image' => '/images/menus/thai-tea.jpg', 'is_active' => true]);
         $this->addRecipe($n1->id, [['ing' => $ingredients['thai_tea'], 'qty' => 15], ['ing' => $ingredients['skm'], 'qty' => 30], ['ing' => $ingredients['cup_pet'], 'qty' => 1]]);
 
-        $n2 = Menu::create(['name' => 'Thai Green Tea', 'category' => 'Non-Coffee', 'selling_price' => 15000, 'description' => 'Sweet & creamy Thai Green Tea.', 'image' => 'https://images.unsplash.com/photo-1625797380121-72f87ee877ce?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $n2 = Menu::create(['name' => 'Thai Green Tea', 'category' => 'Non-Coffee', 'selling_price' => 15000, 'description' => 'Sweet & creamy Thai Green Tea.', 'image' => '/images/menus/thai-green-tea.jpg', 'is_active' => true]);
         $this->addRecipe($n2->id, [['ing' => $ingredients['green_tea'], 'qty' => 15], ['ing' => $ingredients['skm'], 'qty' => 30], ['ing' => $ingredients['cup_pet'], 'qty' => 1]]);
 
-        $n3 = Menu::create(['name' => 'Pure Cocoa', 'category' => 'Non-Coffee', 'selling_price' => 15000, 'description' => 'Rich dark iced chocolate.', 'image' => 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $n3 = Menu::create(['name' => 'Pure Cocoa', 'category' => 'Non-Coffee', 'selling_price' => 15000, 'description' => 'Rich dark iced chocolate.', 'image' => '/images/menus/pure-cocoa.jpg', 'is_active' => true]);
         $this->addRecipe($n3->id, [['ing' => $ingredients['cocoa'], 'qty' => 20], ['ing' => $ingredients['full_cream'], 'qty' => 100], ['ing' => $ingredients['cup_pet'], 'qty' => 1]]);
 
-        $n4 = Menu::create(['name' => 'Mineral Water', 'category' => 'Non-Coffee', 'selling_price' => 5000, 'description' => 'Air mineral segar 600ml.', 'image' => 'https://images.unsplash.com/photo-1523362628745-0c100150b504?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $n4 = Menu::create(['name' => 'Mineral Water', 'category' => 'Non-Coffee', 'selling_price' => 5000, 'description' => 'Air mineral segar 600ml.', 'image' => '/images/menus/mineral-water.jpg', 'is_active' => true]);
         $this->addRecipe($n4->id, [['ing' => $ingredients['mineral_botol'], 'qty' => 1]]);
 
         // D. FOOD & DESSERT
-        $f1 = Menu::create(['name' => 'Kentang Goreng', 'category' => 'Food', 'selling_price' => 15000, 'description' => 'Crispy french fries.', 'image' => 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $f1 = Menu::create(['name' => 'Kentang Goreng', 'category' => 'Food', 'selling_price' => 15000, 'description' => 'Crispy french fries.', 'image' => '/images/menus/kentang-goreng.jpg', 'is_active' => true]);
         $this->addRecipe($f1->id, [['ing' => $ingredients['kentang'], 'qty' => 120]]);
 
-        $f2 = Menu::create(['name' => 'Indomie Polos', 'category' => 'Food', 'selling_price' => 8000, 'description' => 'Indomie goreng original.', 'image' => 'https://images.unsplash.com/photo-1612929633738-8fe01f7c845f?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $f2 = Menu::create(['name' => 'Indomie Polos', 'category' => 'Food', 'selling_price' => 8000, 'description' => 'Indomie goreng original.', 'image' => '/images/menus/indomie-polos.jpg', 'is_active' => true]);
         $this->addRecipe($f2->id, [['ing' => $ingredients['indomie'], 'qty' => 1]]);
 
-        $f3 = Menu::create(['name' => 'Indomie Telur', 'category' => 'Food', 'selling_price' => 12000, 'description' => 'Indomie goreng + telur ceplok.', 'image' => 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $f3 = Menu::create(['name' => 'Indomie Telur', 'category' => 'Food', 'selling_price' => 12000, 'description' => 'Indomie goreng + telur ceplok.', 'image' => '/images/menus/indomie-telur.jpg', 'is_active' => true]);
         $this->addRecipe($f3->id, [['ing' => $ingredients['indomie'], 'qty' => 1], ['ing' => $ingredients['telur'], 'qty' => 1]]);
 
-        $f4 = Menu::create(['name' => 'Indomie Double Polos', 'category' => 'Food', 'selling_price' => 15000, 'description' => 'Dua bungkus Indomie goreng.', 'image' => 'https://images.unsplash.com/photo-1585032226651-759b368d7246?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $f4 = Menu::create(['name' => 'Indomie Double Polos', 'category' => 'Food', 'selling_price' => 15000, 'description' => 'Dua bungkus Indomie goreng.', 'image' => '/images/menus/indomie-double-polos.jpg', 'is_active' => true]);
         $this->addRecipe($f4->id, [['ing' => $ingredients['indomie'], 'qty' => 2]]);
 
-        $f5 = Menu::create(['name' => 'Mie Nyemek', 'category' => 'Food', 'selling_price' => 15000, 'description' => 'Indomie kuah kental + telur.', 'image' => 'https://images.unsplash.com/photo-1552611052-33e04de081de?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $f5 = Menu::create(['name' => 'Mie Nyemek', 'category' => 'Food', 'selling_price' => 15000, 'description' => 'Indomie kuah kental + telur.', 'image' => '/images/menus/mie-nyemek.jpg', 'is_active' => true]);
         $this->addRecipe($f5->id, [['ing' => $ingredients['indomie'], 'qty' => 1], ['ing' => $ingredients['telur'], 'qty' => 1]]);
 
-        $f6 = Menu::create(['name' => 'Nasi Telur', 'category' => 'Food', 'selling_price' => 10000, 'description' => 'Nasi hangat + telur ceplok.', 'image' => 'https://images.unsplash.com/photo-1525648199074-cee30ba79a4a?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $f6 = Menu::create(['name' => 'Nasi Telur', 'category' => 'Food', 'selling_price' => 10000, 'description' => 'Nasi hangat + telur ceplok.', 'image' => '/images/menus/nasi-telur.jpg', 'is_active' => true]);
         $this->addRecipe($f6->id, [['ing' => $ingredients['nasi'], 'qty' => 1], ['ing' => $ingredients['telur'], 'qty' => 1]]);
 
-        $d1 = Menu::create(['name' => 'Salad Buah', 'category' => 'Dessert', 'selling_price' => 15000, 'description' => 'Fresh fruit salad.', 'image' => 'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $d1 = Menu::create(['name' => 'Salad Buah', 'category' => 'Dessert', 'selling_price' => 15000, 'description' => 'Fresh fruit salad.', 'image' => '/images/menus/salad-buah.jpg', 'is_active' => true]);
         $this->addRecipe($d1->id, [['ing' => $ingredients['salad_buah'], 'qty' => 1]]);
 
-        $d2 = Menu::create(['name' => 'Tiramisu', 'category' => 'Dessert', 'selling_price' => 15000, 'description' => 'Classic tiramisu box.', 'image' => 'https://images.unsplash.com/photo-1571115177098-24edf4c66ff9?q=80&w=600&auto=format&fit=crop', 'is_active' => true]);
+        $d2 = Menu::create(['name' => 'Tiramisu', 'category' => 'Dessert', 'selling_price' => 15000, 'description' => 'Classic tiramisu box.', 'image' => '/images/menus/tiramisu.jpg', 'is_active' => true]);
         $this->addRecipe($d2->id, [['ing' => $ingredients['tiramisu'], 'qty' => 1]]);
     }
 

@@ -4,7 +4,20 @@ Semua riwayat pengembangan, perbaikan *bug*, dan penambahan fitur aplikasi NOTTE
 
 ---
 
-## [2.2.0] - 2026-12-11
+## [2.4.0] - 2026-12-16
+
+### Katalog dan status pesanan
+
+- Ketiga seeder memakai 22 foto lokal di `public/images/menus/`. Katalog, halaman utama, admin dan POS memakai foto cadangan per kategori bila file hilang atau gagal dimuat.
+- Nota dan banner pesanan aktif memeriksa status setiap tiga detik saat tab terlihat dan segera saat tab dibuka kembali. Endpoint mengirim `status`, `order_type` dan `updated_at` tanpa cache.
+- Nota memuat ulang saat status berubah. Banner memperbarui teks tanpa mengganggu keranjang. Pemeriksaan berhenti ketika pesanan selesai atau dibatalkan. Nota riwayat tidak menjalankan polling.
+- Untuk katalog yang sudah berisi transaksi, perbarui hanya kolom `menus.image` berdasarkan nama menu. Seeder katalog mengosongkan tabel dan hanya ditujukan untuk lingkungan pengembangan tanpa transaksi.
+
+---
+
+## [2.3.0] - 2026-12-11
+
+Merge `b43474d` menggabungkan perbaikan audit dari `947f5e1`. Pada 16 Desember, `b1bf301` memperbaiki pemeriksaan duplikat saat migrasi MySQL dengan `ONLY_FULL_GROUP_BY`.
 
 ### Pelanggan dan pembayaran
 
@@ -30,6 +43,14 @@ Semua riwayat pengembangan, perbaikan *bug*, dan penambahan fitur aplikasi NOTTE
 - Jalankan `php artisan migrate --force` dan bangun aset dengan `npm ci && npm run build`. Migrasi berhenti sebelum perubahan skema bila identitas bahan memerlukan rekonsiliasi. Simpan backup sebelum rollback karena snapshot baru dibutuhkan untuk audit.
 - Sinkronkan terminal lama sebelum pergantian rilis. Penjualan historis tanpa penanda shift dan antrean perangkat lama tanpa snapshot memerlukan pemeriksaan staf. Jangan menebak kasir, harga, atau takaran historis.
 - Akun contoh hanya dibuat di lingkungan lokal atau pengujian. Verifikasi kredensial staf yang sudah ada sebelum deployment.
+
+---
+
+## [2.2.0] - 2026-10-22
+
+- Dashboard menampilkan sepuluh menu terlaris berdasarkan jumlah dan omzet. Filter periode penjualan menu terpisah dari filter keuangan.
+- Nota memuat item, varian, kuantitas, subtotal dan total. Tautan riwayat memakai `?from_history=1` agar layar pengambilan dan getaran hanya muncul untuk pesanan langsung.
+- `MasterDataERPSeeder` memuat 28 bahan, 22 menu dalam lima kategori dan resep untuk pengurangan stok serta perhitungan HPP.
 
 ---
 
@@ -163,35 +184,9 @@ Semua riwayat pengembangan, perbaikan *bug*, dan penambahan fitur aplikasi NOTTE
 
 ### 🔧 Fixed (Perbaikan Bug)
 - **Fix CSRF / 419 Page Expired (`.env`):** Penyelarasan variabel konfigurasi `APP_URL` ke domain lokal Laragon (`http://notte-coffee.test`) untuk memperbaiki kecocokan *cookie session* pada tombol aksi "Proses Dapur" di panel admin.
-<<<<<<< HEAD
 - **Stabilisasi Tata Letak Live Tracker (`menu.blade.php`):** Perbaikan posisi *floating widget* bagian bawah layar dengan menghapus kelas CSS yang menyebabkan pergeseran layout (*layout shift* / tumpang tindih pada gambar produk), serta mengubah animasi *bounce* menjadi border tipis elegan saat status pesanan selesai.
 
-
-## 📈 [2.2.0] - 22 October 2026
-*Analytics Ranking Menu Terlaris, Smart Green Handoff Guard & Master Seeder Refactor*
-
-### ➕ Added (Fitur Baru)
-- **Widget Ranking Menu Terlaris (`AdminController.php` & `dashboard.blade.php`):**
-  - Agregasi data penjualan terlaris via single JOIN query (`order_items` → `orders` → `menus`) tanpa masalah N+1 Query untuk menampilkan Top 10 menu paling laku berdasarkan volume dan omzet.
-  - Filter rentang waktu independen via parameter `menu_period` (`today`, `this_week`, `this_month`, `all_time`) yang berjalan tanpa mengganggu filter tanggal finansial utama dashboard (`date_range`).
-  - Tampilan UI Dark Card Sleek Utility (`bg-slate-900 border-slate-800`) lengkap dengan badge warna visual untuk peringkat teratas (Emas #1, Perak #2, Perunggu #3), total kuantitas terjual (`emerald-400`), dan total omzet per menu (`amber-400`).
-- **Smart Green Handoff Guard (`CustomerController.php` & `track.blade.php`):**
-  - *Triple-layer safety detection* (`?from_history=1`, Referer `history`, dan Referer `account`) pada controller untuk mendeteksi konteks pengaksesan invoice.
-  - Pengondisian modal layar hijau fullscreen (`greenHandoffModal`) agar HANYA muncul saat pesanan *live* baru saja diselesaikan di KDS, dan secara otomatis tersembunyi saat pelanggan meninjau riwayat nota lama dari halaman profil/akun.
-  - Penambahan badge status terverifikasi dan rincian item transparan pada tampilan nota saat dibuka dari riwayat akun.
-- **Breakdown Rincian Nota Pelanggan (`track.blade.php` & `account.blade.php`):**
-  - Eager loading relasi `$order->load(['orderItems.menu'])` untuk merender rincian seluruh item yang dipesan, kuantitas, catatan varian (*less sugar, extra shot*), subtotal item, dan total pembayaran.
-  - Pembaruan tautan invoice pada halaman riwayat akun dengan parameter otomatis `?from_history=1`.
-- **Refaktor Master Data Seeder (`MasterDataERPSeeder.php`):**
-  - Pemutakhiran seeder terpadu yang mencakup **28 master bahan baku/materials** dan **22 menu lengkap** across 5 kategori (*Coffee, 1 Liter Bottled, Non-Coffee, Food, Dessert*).
-  - Pengisian komposisi resep BOM (*Bill of Materials*) 100% presisi untuk seluruh 22 menu guna mendukung *auto-deduction engine* dan kalkulasi HPP WAC real-time.
-
-### 🔧 Fixed (Perbaikan Bug)
-- **Fix Green Screen Leak pada History Invoice:** Mengeliminasi bug di mana pop-up layar hijau "Pesanan Selesai" dan getar browser terus bermunculan ketika pelanggan sekadar ingin melihat rincian nota belanja masa lalu dari halaman profil/akun.
-
 ---
-=======
-- **Stabilisasi Tata Letak Live Tracker (`menu.blade.php`):** Perbaikan posisi *floating widget* bagian bawah layar dengan menghapus kelas CSS yang menyebabkan pergeseran layout (*layout shift* / tumpang tindih pada gambar produk), serta mengubah animasi *bounce* menjadi border tipis elegan saat status pesanan selesai.  
 
 
 ## 🛡️ [2.1.1] - 08 October 2026
@@ -204,4 +199,3 @@ Semua riwayat pengembangan, perbaikan *bug*, dan penambahan fitur aplikasi NOTTE
   - Menerapkan *callback* `$middleware->redirectUsersTo()` untuk mengarahkan staf yang sudah terautentikasi di guard `admin` langsung ke `admin.dashboard`.
 - **Sensitivitas Guard RoleMiddleware (`RoleMiddleware.php`):** Mengubah inspeksi autentikasi agar memprioritaskan `Auth::guard('admin')` sebelum jatuh balik (*fallback*) ke guard `web` agar staf/admin tidak dianggap sebagai *guest* biasa.
 - **Isolasi Rute Autentikasi (`routes/web.php`):** Pemisahan tegas grup rute antara `guest:web` (pelanggan) dan `guest:admin` (staf/admin) untuk mencegah bentrokan sesi antar *guard*.
->>>>>>> origin/main

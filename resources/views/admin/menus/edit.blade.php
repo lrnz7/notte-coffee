@@ -41,9 +41,7 @@
             <div>
                 <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Foto Produk</label>
                 <div class="flex items-center space-x-4">
-                    @if($menu->image)
-                        <img src="{{ $menu->image }}" alt="{{ $menu->name }}" class="w-16 h-16 object-cover rounded border border-gray-200">
-                    @endif
+                    <x-menu-image :menu="$menu" class="w-16 h-16 object-cover rounded border border-gray-200" loading="lazy" />
                     <input type="file" name="image" accept="image/*" class="w-full border border-gray-300 p-2 rounded text-sm file:mr-4 file:py-1 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-amber-50 file:text-amber-700 hover:file:bg-amber-100">
                 </div>
                 <p class="text-[11px] text-gray-500 mt-1">Format: JPG, PNG, WEBP (Maksimal 2MB). Biarkan kosong jika tidak ingin mengubah foto.</p>
